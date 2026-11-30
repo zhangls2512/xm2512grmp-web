@@ -75,32 +75,26 @@ exports.main = async (event) => {
     }
     const data = orderres.data[0]
     if (data.privateKey) {
-      const privatekeyres = await app.getTempFileURL({
-        fileList: [
-          {
-            fileID: data.privateKey,
-            maxAge: 300
-          }
-        ]
+      const privatekeyres = await app.downloadFile({
+        fileID: data.privateKey
       })
-      data.privateKey = privatekeyres.fileList[0].tempFileURL
+      data.privateKey = {
+        name: data.privateKey.split('/').pop(),
+        value: privatekeyres.fileContent.toString()
+      }
     }
     if (data.certificate.length > 0) {
-      const promise = data.certificate.map(async (item) => {
-        const certificateres = await app.getTempFileURL({
-          fileList: [
-            {
-              fileID: item.value,
-              maxAge: 300
-            }
-          ]
+      const promises = data.certificate.map(async (item) => {
+        const certificateres = await app.downloadFile({
+          fileID: item.value
         })
         return {
           ...item,
-          value: certificateres.fileList[0].tempFileURL
+          name: item.value.split('/').pop(),
+          value: certificateres.fileContent.toString()
         }
       })
-      data.certificate = await Promise.all(promise)
+      data.certificate = await Promise.all(promises)
     }
     return {
       errCode: 0,

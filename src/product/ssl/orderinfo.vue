@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router'
 import cookie from 'js-cookie'
 import callfunction from '../../callfunction'
 import request from '../../request'
-import { time } from '../../util'
+import { saveFile, time } from '../../util'
 const route = useRoute()
 const id = route.query.id
 const accesstoken = cookie.get('accessToken')
@@ -60,13 +60,8 @@ async function copy() {
     status: 'success'
   })
 }
-function download(url) {
-  const link = document.createElement('a')
-  link.href = url
-  link.style.display = 'none'
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
+function download(value, name) {
+  saveFile(value, name)
 }
 async function deletePrivateKey() {
   await request({
@@ -181,14 +176,13 @@ async function revokeCertificate() {
     </div>
     <div v-if="data.privateKey != ''" class="sp">
       <div class="bold-text">私钥</div>
-      <tiny-button type="success" @click="download(data.privateKey)">下载</tiny-button>
+      <tiny-button type="success" @click="download(data.privateKey.value, data.privateKey.name)">下载</tiny-button>
       <tiny-popconfirm title="提示" message="删除成功后无法恢复，确定删除？" type="warning" trigger="hover"
         @confirm="deletePrivateKey()">
         <template #reference>
           <tiny-button type="danger">删除</tiny-button>
         </template>
       </tiny-popconfirm>
-      <div>下载链接有效期 5 分钟，刷新页面可获取新的下载链接</div>
     </div>
     <div v-if="data.certificate.length > 0" class="sp">
       <div class="bold-text">证书</div>
@@ -198,13 +192,12 @@ async function revokeCertificate() {
           <tiny-button type="danger">吊销</tiny-button>
         </template>
       </tiny-popconfirm>
-      <div>下载链接有效期 5 分钟，刷新页面可获取新的下载链接</div>
     </div>
     <tiny-grid v-if="data.certificate.length > 0" :data="data.certificate">
       <tiny-grid-column field="chain" title="证书链" align="center"></tiny-grid-column>
       <tiny-grid-column title="操作" align="center">
         <template #default="{ row }">
-          <tiny-button type="success" @click="download(row.value)">下载</tiny-button>
+          <tiny-button type="success" @click="download(row.value, row.name)">下载</tiny-button>
         </template>
       </tiny-grid-column>
     </tiny-grid>

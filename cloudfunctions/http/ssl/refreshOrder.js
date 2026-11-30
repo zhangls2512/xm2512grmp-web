@@ -103,14 +103,14 @@ exports.main = async (event) => {
     }
     if (data.status == 'processing' && status == 'valid') {
       const certificatesres = await acme.api.getOrderCertificate(data.orderUrl)
-      const promise = certificatesres.map(async (item, index) => {
+      const promises = certificatesres.map(async (item, index) => {
         const certificateres = await app.uploadFile({
           cloudPath: 'sslorder/' + requestdata.id + '/' + data.domains[0] + '_' + index + '.crt',
           fileContent: Buffer.from(item)
         })
         return certificateres.fileID
       })
-      const certificatesfileid = await Promise.all(promise)
+      const certificatesfileid = await Promise.all(promises)
       function getChain(info) {
         return (info[0].commonName ? info[0].commonName : '未知') + ' <- ' + info.map(item => item.issuerCommonName).join(' <- ')
       }

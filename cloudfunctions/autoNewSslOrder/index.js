@@ -214,10 +214,10 @@ exports.main = async () => {
               })
             })
           })
-          const promise = dnstasks.map(async (item) => {
+          const promises = dnstasks.map(async (item) => {
             await db.collection('dnstask').add(item)
           })
-          await Promise.all(promise)
+          await Promise.all(promises)
           await db.collection('sslorder').where({
             _id: item._id
           }).update({
@@ -503,10 +503,10 @@ exports.main = async () => {
               })
             })
           })
-          const promise = dnstasks.map(async (item) => {
+          const promises = dnstasks.map(async (item) => {
             await db.collection('dnstask').add(item)
           })
-          await Promise.all(promise)
+          await Promise.all(promises)
           await db.collection('sslorder').where({
             _id: item._id
           }).update({
