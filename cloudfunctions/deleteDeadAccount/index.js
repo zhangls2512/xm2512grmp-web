@@ -20,8 +20,8 @@ exports.main = async () => {
   res.data.forEach(async (item) => {
     const banres = await db.collection('banlog').where({
       uid: item._id
-    }).count()
-    if (banres.total == 0) {
+    }).limit(1).get()
+    if (banres.data.length == 0) {
       await db.collection('account').where({
         _id: item._id
       }).remove()

@@ -71,8 +71,8 @@ exports.main = async (event) => {
       const userres = await db.collection('todoteamaccount').where({
         teamId: account.teamId,
         userId: userid
-      }).count()
-      if (userres.total == 0) {
+      }).limit(1).get()
+      if (userres.data.length == 0) {
         finished = true
       } else {
         userid = generateuserid()
