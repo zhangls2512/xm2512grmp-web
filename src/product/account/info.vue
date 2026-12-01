@@ -25,6 +25,7 @@ const duration = ref('')
 let platform = ''
 let attestationobject = ''
 let clientdatajson = ''
+let credentialid = ''
 const updateemailbutton = ref(false)
 const setmfabutton = ref(false)
 const removemfabutton = ref(false)
@@ -111,6 +112,7 @@ function closeDialog() {
   platform = ''
   attestationobject = ''
   clientdatajson = ''
+  credentialid = ''
   updateemailbutton.value = false
   setmfabutton.value = false
   removemfabutton.value = false
@@ -174,12 +176,15 @@ async function updateEmail() {
       newEmailCode: newemailcode.value
     }
   })
-  await PublicKeyCredential.signalCurrentUserDetails({
-    rpId: 'www.zhangls2512.cn',
-    userId: accountinfo.value.uid,
-    name: newemail.value,
-    displayName: newemail.value
-  })
+  try {
+    await PublicKeyCredential.signalCurrentUserDetails({
+      rpId: 'www.zhangls2512.cn',
+      userId: accountinfo.value.uid,
+      name: newemail.value,
+      displayName: newemail.value
+    })
+  } catch {
+  }
   TinyModal.message({
     message: '修改成功',
     status: 'success'
@@ -604,10 +609,13 @@ async function deletePasskey() {
       openid: credentialid
     }
   })
-  await PublicKeyCredential.signalUnknownCredential({
-    rpId: 'www.zhangls2512.cn',
-    credentialId: credentialid
-  })
+  try {
+    await PublicKeyCredential.signalUnknownCredential({
+      rpId: 'www.zhangls2512.cn',
+      credentialId: credentialid
+    })
+  } catch {
+  }
   TinyModal.message({
     message: '删除成功',
     status: 'success'
