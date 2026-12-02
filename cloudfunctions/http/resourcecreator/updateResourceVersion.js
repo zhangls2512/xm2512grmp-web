@@ -89,10 +89,7 @@ exports.main = async (event) => {
       _id: requestdata.id
     }).update({
       version: requestdata.version,
-      reviewInfo: reviewinfo,
-      reviewStatus: 'pending',
-      submitReviewDate: Date.now(),
-      uid: ''
+      reviewInfo: reviewinfo
     })
     if (requestdata.version && data.version != requestdata.version) {
       const userres = await db.collection('resourceadd').where({
