@@ -24,6 +24,7 @@ exports.main = async (event) => {
   const productmap = {
     password: '密码智能备忘录',
     todo: '智能待办',
+    yuejuan: '阅卷',
     synologydsmhelper: 'NAS管家',
     homeassistanthelper: '智能家居助手',
     webdavhelper: 'WebDAV助手'
