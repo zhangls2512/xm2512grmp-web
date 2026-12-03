@@ -153,7 +153,7 @@ exports.main = async (event) => {
       await db.collection('sslorder').where({
         _id: requestdata.id
       }).update({
-        certificate: '',
+        certificate: [],
         privateKey: '',
         status: 'expired'
       })

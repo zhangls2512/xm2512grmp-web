@@ -421,7 +421,7 @@ exports.main = async () => {
     await db.collection('sslorder').where({
       _id: item._id
     }).update({
-      certificate: '',
+      certificate: [],
       privateKey: '',
       status: 'expired'
     })

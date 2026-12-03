@@ -22,7 +22,7 @@ exports.main = async () => {
       data: {
         uid: item.uid,
         noticeName: 'ssl_email_certificatenearexpire',
-        subject: 'SSL证书证书即将到期提醒',
+        subject: 'SSL证书即将到期提醒',
         text: '您的账号“SSL证书”产品证书（订单ID：' + item._id + '，首域名：' + item.domains[0] + '）将于1天内到期。'
       }
     })
