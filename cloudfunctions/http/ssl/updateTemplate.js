@@ -1,8 +1,6 @@
 'use strict'
 exports.main = async (event) => {
   const tcb = require('@cloudbase/node-sdk')
-  const net = require('net')
-  const validator = require('validator')
   const app = tcb.init()
   const db = app.database()
   if (event.httpMethod != 'POST') {
@@ -27,9 +25,7 @@ exports.main = async (event) => {
       errFix: '传递有效的id参数'
     }
   }
-  if (!Array.isArray(requestdata.domains) || requestdata.domains.length == 0 || requestdata.domains.length > 100 || requestdata.domains.some(item => !validator.isFQDN(item, {
-    allow_wildcard: true
-  }) && !net.isIP(item))) {
+  if (!Array.isArray(requestdata.domains) || requestdata.domains.length == 0 || requestdata.domains.length > 100 || requestdata.domains.some(item => !item)) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',

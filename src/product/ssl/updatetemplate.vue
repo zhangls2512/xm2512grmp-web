@@ -3,7 +3,6 @@ document.title = '轩铭2512 - SSL 证书 - 修改模板'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import cookie from 'js-cookie'
-import validator from 'validator'
 import request from '../../request'
 import router from '../../router'
 const route = useRoute()
@@ -25,11 +24,16 @@ async function get() {
 }
 get()
 function add() {
-  if (!validator.isFQDN(domain.value, {
-    allow_wildcard: true
-  }) && !validator.isIP(domain.value)) {
+  if (domains.value.length >= 100) {
     TinyModal.message({
-      message: '请输入有效的域名 / IP 地址',
+      message: '最多添加 100 个域名 / IP 地址',
+      status: 'warning'
+    })
+    return
+  }
+  if (!domain.value) {
+    TinyModal.message({
+      message: '请输入域名 / IP 地址',
       status: 'warning'
     })
     return

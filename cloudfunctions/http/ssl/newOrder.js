@@ -3,7 +3,6 @@ exports.main = async (event) => {
   const tcb = require('@cloudbase/node-sdk')
   const net = require('net')
   const acme = require('nodejs-acmeclient')
-  const validator = require('validator')
   const app = tcb.init()
   const db = app.database()
   if (event.httpMethod != 'POST') {
@@ -37,7 +36,6 @@ exports.main = async (event) => {
         errFix: '传递有效的domains参数'
       }
     }
-    domains = [...new Set(requestdata.domains)]
     if (requestdata.domains.length == 0 || requestdata.domains.length > 100) {
       return {
         errCode: 1001,
@@ -45,15 +43,14 @@ exports.main = async (event) => {
         errFix: '传递有效的domains参数'
       }
     }
-    if (domains.some(item => !validator.isFQDN(item, {
-      allow_wildcard: true
-    }) && !net.isIP(item))) {
+    if (requestdata.domains.some(item => !item)) {
       return {
         errCode: 1001,
         errMsg: '请求参数错误',
         errFix: '传递有效的domains参数'
       }
     }
+    domains = [...new Set(requestdata.domains)]
     const validkeytypes = ['rsa', 'ecdsa']
     if (!validkeytypes.includes(requestdata.keyType)) {
       return {
@@ -81,32 +78,47 @@ exports.main = async (event) => {
     }
     keysize = requestdata.keySize
   } else {
-    const csrres = acme.crypto.getCsrInfo(requestdata.csr)
-    domains = [...new Set([...csrres.subjectAltName, csrres.commonName])]
-    if (domains.length == 0 || domains.length > 100) {
+    try {
+      const csrres = acme.crypto.getCsrInfo(requestdata.csr)
+      const san = csrres.subjectAltName
+      if (san.length == 0 || san.length > 100) {
+        return {
+          errCode: 1001,
+          errMsg: '请求参数错误',
+          errFix: '传递有效的csr参数'
+        }
+      }
+      if (san.some(item => !item)) {
+        return {
+          errCode: 1001,
+          errMsg: '请求参数错误',
+          errFix: '传递有效的csr参数'
+        }
+      }
+      domains = [...new Set(san)]
+      csr = requestdata.csr
+      const keyres = acme.crypto.getKeyInfo(csrres.publicKey)
+      if (!keyres) {
+        return {
+          errCode: 1001,
+          errMsg: '请求参数错误',
+          errFix: '传递有效的csr参数'
+        }
+      } else {
+        keytype = keyres.keyType.toLowerCase()
+        if (keyres.keyType == 'RSA') {
+          keysize = keyres.keyBits
+        }
+        if (keyres.keyType == 'ECDSA') {
+          keysize = keyres.curveName
+        }
+      }
+    } catch {
       return {
         errCode: 1001,
         errMsg: '请求参数错误',
         errFix: '传递有效的csr参数'
       }
-    }
-    if (domains.some(item => !validator.isFQDN(item, {
-      allow_wildcard: true
-    }) && !net.isIP(item))) {
-      return {
-        errCode: 1001,
-        errMsg: '请求参数错误',
-        errFix: '传递有效的domains参数'
-      }
-    }
-    csr = requestdata.csr
-    const keyres = acme.crypto.getKeyInfo(csrres.publicKey)
-    keytype = keyres.keyType.toLowerCase()
-    if (keyres.keyType == 'RSA') {
-      keysize = keyres.keyBits
-    }
-    if (keyres.keyType == 'ECDSA') {
-      keysize = keyres.curveName
     }
   }
   const validenvironmenttypes = ['production', 'staging']

@@ -250,8 +250,8 @@ exports.main = async (event) => {
     await nodemailertransport.sendMail({
       from: 'zhangls2512@vip.qq.com',
       to: '2300990296@qq.com',
-      subject: '登录接口内部错误通知',
-      text: '登录接口内部错误。\n' + err.stack
+      subject: '接口内部错误通知',
+      text: '接口：getAccessToken\n堆栈：' + err.stack
     })
     return {
       errCode: 5000,

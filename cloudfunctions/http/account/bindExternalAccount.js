@@ -283,7 +283,7 @@ exports.main = async (event) => {
         errFix: '传递有效的clientDataJSON参数'
       }
     }
-    if (clientdatajson.challenge != Buffer.from(new TextEncoder().encode(String(Date.now()).slice(0, -5) + '00000')).toString('base64url')) {
+    if (clientdatajson.challenge != Buffer.from(String(Date.now()).slice(0, -5) + '00000').toString('base64url')) {
       return {
         errCode: 8000,
         errMsg: 'challenge校验失败',

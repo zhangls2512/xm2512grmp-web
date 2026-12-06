@@ -2,7 +2,6 @@
 document.title = '轩铭2512 - SSL 证书 - 订单管理'
 import { ref } from 'vue'
 import cookie from 'js-cookie'
-import validator from 'validator'
 import callfunction from '../../callfunction'
 import request from '../../request'
 import router from '../../router'
@@ -75,18 +74,6 @@ function pagesizeChange(t) {
   pagesize.value = t
   get()
 }
-function search() {
-  if (!validator.isFQDN(domain.value, {
-    allow_wildcard: true
-  }) && !validator.isIP(domain.value) && domain.value != '') {
-    TinyModal.message({
-      message: '请输入有效的域名 / IP 地址',
-      status: 'warning'
-    })
-    return
-  }
-  get()
-}
 function newOrder() {
   router.push('/product/ssl/neworder')
 }
@@ -134,7 +121,7 @@ async function deleteOrder(id) {
       <tiny-base-select v-model="status">
         <tiny-option v-for="item in statuss" :value="item.value" :label="item.label"></tiny-option>
       </tiny-base-select>
-      <tiny-button type="info" @click="search">搜索</tiny-button>
+      <tiny-button type="info" @click="get">搜索</tiny-button>
     </div>
     <tiny-grid :data="data">
       <tiny-grid-column field="domains" title="域名、IP 地址" align="center" show-overflow></tiny-grid-column>

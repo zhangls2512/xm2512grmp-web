@@ -2,7 +2,6 @@
 document.title = '轩铭2512 - SSL 证书 - 功能设置'
 import { ref } from 'vue'
 import cookie from 'js-cookie'
-import validator from 'validator'
 import request from '../../request'
 const accesstoken = cookie.get('accessToken')
 const settings = ref({})
@@ -106,9 +105,9 @@ function closeDialog() {
   domains.value = []
 }
 function add() {
-  if (!validator.isFQDN(domain.value)) {
+  if (!domain.value) {
     TinyModal.message({
-      message: '请输入有效的域名',
+      message: '请输入域名',
       status: 'warning'
     })
     return

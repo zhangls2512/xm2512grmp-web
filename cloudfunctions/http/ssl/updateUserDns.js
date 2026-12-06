@@ -1,7 +1,6 @@
 'use strict'
 exports.main = async (event) => {
   const tcb = require('@cloudbase/node-sdk')
-  const validator = require('validator')
   const app = tcb.init()
   const db = app.database()
   if (event.httpMethod != 'POST') {
@@ -41,7 +40,7 @@ exports.main = async (event) => {
       errFix: '传递有效的keySecret参数'
     }
   }
-  if (!Array.isArray(requestdata.domains) || !requestdata.domains.every(item => validator.isFQDN(item))) {
+  if (!Array.isArray(requestdata.domains) || requestdata.domains.some(item => !item)) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',

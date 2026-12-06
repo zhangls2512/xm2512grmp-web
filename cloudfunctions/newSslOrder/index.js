@@ -3,10 +3,18 @@ exports.main = async (event) => {
   const tcb = require('@cloudbase/node-sdk')
   const net = require('net')
   const acme = require('nodejs-acmeclient')
-  const validator = require('validator')
+  const nodemailer = require('nodemailer')
   const app = tcb.init()
   const auth = app.auth()
   const db = app.database()
+  const nodemailertransport = nodemailer.createTransport({
+    host: 'smtp.qq.com',
+    secure: true,
+    auth: {
+      user: 'zhangls2512@vip.qq.com',
+      pass: process.env.mailtoken
+    }
+  })
   try {
     if (typeof (event.accessToken) != 'string' && typeof (event.accessKey) != 'string') {
       return {
@@ -31,23 +39,21 @@ exports.main = async (event) => {
           errFix: '传递有效的domains参数'
         }
       }
+      if (event.domains.length == 0 || event.domains.length > 100) {
+        return {
+          errCode: 1001,
+          errMsg: '请求参数错误',
+          errFix: '传递有效的domains参数'
+        }
+      }
+      if (event.domains.some(item => !item)) {
+        return {
+          errCode: 1001,
+          errMsg: '请求参数错误',
+          errFix: '传递有效的domains参数'
+        }
+      }
       domains = [...new Set(event.domains)]
-      if (domains.length == 0 || domains.length > 100) {
-        return {
-          errCode: 1001,
-          errMsg: '请求参数错误',
-          errFix: '传递有效的domains参数'
-        }
-      }
-      if (domains.some(item => !validator.isFQDN(item, {
-        allow_wildcard: true
-      }) && !net.isIP(item))) {
-        return {
-          errCode: 1001,
-          errMsg: '请求参数错误',
-          errFix: '传递有效的domains参数'
-        }
-      }
       const validkeytypes = ['rsa', 'ecdsa']
       if (!validkeytypes.includes(event.keyType)) {
         return {
@@ -75,32 +81,47 @@ exports.main = async (event) => {
       }
       keysize = event.keySize
     } else {
-      const csrres = acme.crypto.getCsrInfo(event.csr)
-      domains = [...new Set([...csrres.subjectAltName, csrres.commonName])]
-      if (domains.length == 0 || domains.length > 100) {
+      try {
+        const csrres = acme.crypto.getCsrInfo(event.csr)
+        const san = csrres.subjectAltName
+        if (san.length == 0 || san.length > 100) {
+          return {
+            errCode: 1001,
+            errMsg: '请求参数错误',
+            errFix: '传递有效的csr参数'
+          }
+        }
+        if (san.some(item => !item)) {
+          return {
+            errCode: 1001,
+            errMsg: '请求参数错误',
+            errFix: '传递有效的csr参数'
+          }
+        }
+        domains = [...new Set(san)]
+        csr = event.csr
+        const keyres = acme.crypto.getKeyInfo(csrres.publicKey)
+        if (!keyres) {
+          return {
+            errCode: 1001,
+            errMsg: '请求参数错误',
+            errFix: '传递有效的csr参数'
+          }
+        } else {
+          keytype = keyres.keyType.toLowerCase()
+          if (keyres.keyType == 'RSA') {
+            keysize = keyres.keyBits
+          }
+          if (keyres.keyType == 'ECDSA') {
+            keysize = keyres.curveName
+          }
+        }
+      } catch {
         return {
           errCode: 1001,
           errMsg: '请求参数错误',
           errFix: '传递有效的csr参数'
         }
-      }
-      if (domains.some(item => !validator.isFQDN(item, {
-        allow_wildcard: true
-      }) && !net.isIP(item))) {
-        return {
-          errCode: 1001,
-          errMsg: '请求参数错误',
-          errFix: '传递有效的domains参数'
-        }
-      }
-      csr = event.csr
-      const keyres = acme.crypto.getKeyInfo(csrres.publicKey)
-      keytype = keyres.keyType.toLowerCase()
-      if (keyres.keyType == 'RSA') {
-        keysize = keyres.keyBits
-      }
-      if (keyres.keyType == 'ECDSA') {
-        keysize = keyres.curveName
       }
     }
     const validenvironmenttypes = ['production', 'staging']
@@ -325,7 +346,13 @@ exports.main = async (event) => {
         errMsg: '成功'
       }
     }
-  } catch {
+  } catch (err) {
+    await nodemailertransport.sendMail({
+      from: 'zhangls2512@vip.qq.com',
+      to: '2300990296@qq.com',
+      subject: '接口内部错误通知',
+      text: '接口：newSslOrder\n堆栈：' + err.stack
+    })
     return {
       errCode: 5000,
       errMsg: '内部错误',

@@ -2,7 +2,6 @@
 document.title = '轩铭2512 - SSL 证书 - 新增订单'
 import { ref } from 'vue'
 import cookie from 'js-cookie'
-import validator from 'validator'
 import callfunction from '../../callfunction'
 import request from '../../request'
 import router from '../../router'
@@ -41,11 +40,9 @@ function add() {
     })
     return
   }
-  if (!validator.isFQDN(domain.value, {
-    allow_wildcard: true
-  }) && !validator.isIP(domain.value)) {
+  if (!domain.value) {
     TinyModal.message({
-      message: '请输入有效的域名 / IP 地址',
+      message: '请输入域名 / IP 地址',
       status: 'warning'
     })
     return

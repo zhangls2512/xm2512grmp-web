@@ -1,8 +1,6 @@
 'use strict'
 exports.main = async (event) => {
   const tcb = require('@cloudbase/node-sdk')
-  const net = require('net')
-  const validator = require('validator')
   const app = tcb.init()
   const db = app.database()
   if (event.httpMethod != 'POST') {
@@ -23,9 +21,7 @@ exports.main = async (event) => {
   let domains = db.command.neq('')
   let status = db.command.neq('')
   const validchangestatus = ['pending', 'ready', 'processing', 'valid', 'invalid', 'expired']
-  if (typeof (requestdata.domain) == 'string' && (validator.isFQDN(requestdata.domain, {
-    allow_wildcard: true
-  }) || net.isIP(requestdata.domain))) {
+  if (typeof (requestdata.domain) == 'string' && requestdata.domain) {
     domains = db.command.all([requestdata.domain])
   }
   if (validchangestatus.includes(requestdata.status)) {

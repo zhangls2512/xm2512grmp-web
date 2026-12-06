@@ -469,7 +469,7 @@ exports.main = async (event) => {
       const clientdatajsonbuffer = Buffer.from(checkdata.clientdatajson, 'base64url')
       let clientdatajson
       try {
-        clientdatajson = JSON.parse(new TextDecoder().decode(new Uint8Array(clientdatajsonbuffer)))
+        clientdatajson = JSON.parse(clientdatajsonbuffer.toString())
       } catch {
         return {
           errCode: 3060,
@@ -484,7 +484,7 @@ exports.main = async (event) => {
           errFix: '无修复建议'
         }
       }
-      if (clientdatajson.challenge != Buffer.from(new TextEncoder().encode(String(Date.now()).slice(0, -5) + '00000')).toString('base64url')) {
+      if (clientdatajson.challenge != Buffer.from(String(Date.now()).slice(0, -5) + '00000').toString('base64url')) {
         return {
           errCode: 3060,
           errMsg: 'challenge校验失败',
