@@ -2,6 +2,7 @@
 document.title = '轩铭2512 - SSL 证书 - 新增订单'
 import { ref } from 'vue'
 import cookie from 'js-cookie'
+import validator from 'validator'
 import callfunction from '../../callfunction'
 import request from '../../request'
 import router from '../../router'
