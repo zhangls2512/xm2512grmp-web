@@ -40,14 +40,7 @@ exports.main = async (event) => {
         errFix: '传递有效的domains参数'
       }
     }
-    if (requestdata.domains.length == 0 || requestdata.domains.length > 100) {
-      return {
-        errCode: 1001,
-        errMsg: '请求参数错误',
-        errFix: '传递有效的domains参数'
-      }
-    }
-    if (requestdata.domains.some(item => !item)) {
+    if (requestdata.domains.some(item => typeof (item) != 'string' || !item)) {
       return {
         errCode: 1001,
         errMsg: '请求参数错误',
@@ -55,7 +48,7 @@ exports.main = async (event) => {
       }
     }
     domains = [...new Set(requestdata.domains)]
-    if (domains.some(item => typeof (item) != 'string' || !item)) {
+    if (domains.length == 0 || domains.length > 100) {
       return {
         errCode: 1001,
         errMsg: '请求参数错误',
@@ -92,14 +85,7 @@ exports.main = async (event) => {
     try {
       const csrres = acme.crypto.getCsrInfo(requestdata.csr)
       const san = csrres.subjectAltName
-      if (san.length == 0 || san.length > 100) {
-        return {
-          errCode: 1001,
-          errMsg: '请求参数错误',
-          errFix: '传递有效的csr参数'
-        }
-      }
-      if (san.some(item => !item)) {
+      if (san.some(item => typeof (item) != 'string' || !item)) {
         return {
           errCode: 1001,
           errMsg: '请求参数错误',
@@ -107,11 +93,11 @@ exports.main = async (event) => {
         }
       }
       domains = [...new Set(san)]
-      if (domains.some(item => typeof (item) != 'string' || !item)) {
+      if (domains.length == 0 || domains.length > 100) {
         return {
           errCode: 1001,
           errMsg: '请求参数错误',
-          errFix: '传递有效csr参数'
+          errFix: '传递有效的csr参数'
         }
       }
       csr = requestdata.csr
@@ -331,33 +317,36 @@ exports.main = async (event) => {
       })
     }
     if (userdata.setting.autoSetDns) {
-      const authorizations = await acme.api.getOrderAuthorization(acmeorder.orderUrl)
-      const authorizationdomains = authorizations.filter(item => item.status == 'pending').map(item => item.identifier.value)
-      const dnstasks = []
-      authorizationdomains.forEach((authorizationdomain, index) => {
-        userdata.dns.forEach(dnsitem => {
-          dnsitem.domains.forEach(dnsdomain => {
-            if (dnsdomain && authorizationdomain.endsWith(dnsdomain) && dnsitem.keyId && dnsitem.keySecret) {
-              dnstasks.push({
-                accountKey: accountkey,
-                authorization: authorizations[index],
-                directoryUrl: directoryurl,
-                dnsConfig: dnsitem,
-                domain: authorizationdomain,
-                error: '',
-                orderId: orderres.id,
-                status: 'setpending',
-                uid: res.result.account._id,
-                updateDate: Date.now()
-              })
-            }
+      try {
+        const authorizations = await acme.api.getOrderAuthorization(acmeorder.orderUrl)
+        const authorizationdomains = authorizations.filter(item => item.status == 'pending').map(item => item.identifier.value)
+        const dnstasks = []
+        authorizationdomains.forEach((authorizationdomain, index) => {
+          userdata.dns.forEach(dnsitem => {
+            dnsitem.domains.forEach(dnsdomain => {
+              if (dnsdomain && authorizationdomain.endsWith(dnsdomain) && dnsitem.keyId && dnsitem.keySecret) {
+                dnstasks.push({
+                  accountKey: accountkey,
+                  authorization: authorizations[index],
+                  directoryUrl: directoryurl,
+                  dnsConfig: dnsitem,
+                  domain: authorizationdomain,
+                  error: '',
+                  orderId: orderres.id,
+                  status: 'setpending',
+                  uid: res.result.account._id,
+                  updateDate: Date.now()
+                })
+              }
+            })
           })
         })
-      })
-      const promises = dnstasks.map(async (item) => {
-        await db.collection('dnstask').add(item)
-      })
-      await Promise.all(promises)
+        const promises = dnstasks.map(async (item) => {
+          await db.collection('dnstask').add(item)
+        })
+        await Promise.all(promises)
+      } catch {
+      }
     }
     return {
       errCode: 0,
