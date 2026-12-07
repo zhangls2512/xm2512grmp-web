@@ -58,7 +58,8 @@ exports.main = async () => {
     if (item.dnsConfig.platform == 'aliyun') {
       const config = new OpenApi.Config({
         accessKeyId: item.dnsConfig.keyId,
-        accessKeySecret: item.dnsConfig.keySecret
+        accessKeySecret: item.dnsConfig.keySecret,
+        regionId: 'cn-hangzhou'
       })
       const client = new Alidns20150109.default(config)
       try {

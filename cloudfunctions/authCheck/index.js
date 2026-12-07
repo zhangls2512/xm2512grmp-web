@@ -793,7 +793,13 @@ exports.main = async (event) => {
         team: team
       }
     }
-  } catch {
+  } catch (err) {
+    await nodemailertransport.sendMail({
+      from: 'zhangls2512@vip.qq.com',
+      to: '2300990296@qq.com',
+      subject: '接口内部错误通知',
+      text: '接口：authCheck\n堆栈：' + err.stack
+    })
     return {
       errCode: 5000,
       errMsg: '内部错误',

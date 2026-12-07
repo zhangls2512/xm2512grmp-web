@@ -3,6 +3,7 @@
   "dependencies": {
     "@cloudbase/node-sdk": "latest",
     "nanoid": "latest",
-    "nodejs-acmeclient": "latest"
+    "nodejs-acmeclient": "latest",
+    "nodemailer": "latest"
   }
 }

@@ -2,6 +2,7 @@
   "main": "index.js",
   "dependencies": {
     "@cloudbase/node-sdk": "latest",
-    "nodejs-acmeclient": "latest"
+    "nodejs-acmeclient": "latest",
+    "nodemailer": "latest"
   }
 }

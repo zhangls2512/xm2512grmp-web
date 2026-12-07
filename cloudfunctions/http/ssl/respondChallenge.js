@@ -122,13 +122,15 @@ exports.main = async (event) => {
           errMsg: 'CA返回错误，错误信息：' + err.detail,
           errFix: '联系客服'
         }
-      } else {
+      }
+      if (err.code) {
         return {
           errCode: 8004,
           errMsg: '请求CA服务器失败，错误信息：' + err.code,
           errFix: '联系客服'
         }
       }
+      throw err
     }
   }
 }

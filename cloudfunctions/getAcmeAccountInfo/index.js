@@ -2,9 +2,18 @@
 exports.main = async (event) => {
   const tcb = require('@cloudbase/node-sdk')
   const acme = require('nodejs-acmeclient')
+  const nodemailer = require('nodemailer')
   const app = tcb.init()
   const auth = app.auth()
   const db = app.database()
+  const nodemailertransport = nodemailer.createTransport({
+    host: 'smtp.qq.com',
+    secure: true,
+    auth: {
+      user: 'zhangls2512@vip.qq.com',
+      pass: process.env.mailtoken
+    }
+  })
   try {
     if (typeof (event.accessToken) != 'string' && typeof (event.accessKey) != 'string') {
       return {
@@ -87,7 +96,13 @@ exports.main = async (event) => {
         }
       }
     }
-  } catch {
+  } catch (err) {
+    await nodemailertransport.sendMail({
+      from: 'zhangls2512@vip.qq.com',
+      to: '2300990296@qq.com',
+      subject: '接口内部错误通知',
+      text: '接口：getAcmeAccountInfo\n堆栈：' + err.stack
+    })
     return {
       errCode: 5000,
       errMsg: '内部错误',

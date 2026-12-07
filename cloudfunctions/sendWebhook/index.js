@@ -4,8 +4,17 @@ exports.main = async (event) => {
   const axios = require('axios')
   const crypto = require('crypto')
   const fs = require('fs')
+  const nodemailer = require('nodemailer')
   const app = tcb.init()
   const db = app.database()
+  const nodemailertransport = nodemailer.createTransport({
+    host: 'smtp.qq.com',
+    secure: true,
+    auth: {
+      user: 'zhangls2512@vip.qq.com',
+      pass: process.env.mailtoken
+    }
+  })
   try {
     const product = event.data.noticeName.split('_')[0]
     const res = await db.collection('productuser').where({
@@ -55,7 +64,13 @@ exports.main = async (event) => {
         errFix: '开通产品/功能'
       }
     }
-  } catch {
+  } catch (err) {
+    await nodemailertransport.sendMail({
+      from: 'zhangls2512@vip.qq.com',
+      to: '2300990296@qq.com',
+      subject: '接口内部错误通知',
+      text: '接口：sendWebhook\n堆栈：' + err.stack
+    })
     return {
       errCode: 5000,
       errMsg: '内部错误',

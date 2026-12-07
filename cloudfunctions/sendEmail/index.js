@@ -61,7 +61,13 @@ exports.main = async (event) => {
       errMsg: '产品/功能未开通',
       errFix: '无修复建议'
     }
-  } catch {
+  } catch (err) {
+    await nodemailertransport.sendMail({
+      from: 'zhangls2512@vip.qq.com',
+      to: '2300990296@qq.com',
+      subject: '接口内部错误通知',
+      text: '接口：sendEmail\n堆栈：' + err.stack
+    })
     return {
       errCode: 5000,
       errMsg: '内部错误',

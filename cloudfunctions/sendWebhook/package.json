@@ -2,6 +2,7 @@
   "main": "index.js",
   "dependencies": {
     "@cloudbase/node-sdk": "latest",
-    "axios": "latest"
+    "axios": "latest",
+    "nodemailer": "latest"
   }
 }
