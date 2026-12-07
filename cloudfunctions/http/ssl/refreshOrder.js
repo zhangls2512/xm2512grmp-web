@@ -121,8 +121,8 @@ exports.main = async (event) => {
         }
       })
       const leafcertificateinfo = acme.crypto.getCertificateInfo(certificatesres[0])[0]
-      const certificatestartdate = (leafcertificateinfo.startDate).getTime()
-      const certificateenddate = (leafcertificateinfo.endDate).getTime()
+      const certificatestartdate = leafcertificateinfo.startDate.getTime()
+      const certificateenddate = leafcertificateinfo.endDate.getTime()
       const arires = await acme.api.getCertificateRenewalInfo({
         directoryUrl: directoryurl,
         certificate: certificatesres[0]
@@ -130,8 +130,8 @@ exports.main = async (event) => {
       await db.collection('sslorder').where({
         _id: requestdata.id
       }).update({
-        ariEndDate: new Date(arires.suggestedWindow.end).getTime(),
-        ariStartDate: new Date(arires.suggestedWindow.start).getTime(),
+        ariEndDate: Date.parse(arires.suggestedWindow.end),
+        ariStartDate: Date.parse(arires.suggestedWindow.start),
         certificate: certificate,
         certificateEndDate: certificateenddate,
         certificateStartDate: certificatestartdate,

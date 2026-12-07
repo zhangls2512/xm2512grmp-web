@@ -164,14 +164,14 @@ exports.main = async (event) => {
     'todo_deleteBackup',
     'todo_clearBackup'
   ]
-  if (!Array.isArray(requestdata.allowApi) || !requestdata.allowApi.every(item => validapis.includes(item))) {
+  if (!Array.isArray(requestdata.allowApi) || requestdata.allowApi.some(item => !validapis.includes(item))) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',
       errFix: '传递有效的allowApi参数'
     }
   }
-  if (!Array.isArray(requestdata.allowIp) || !requestdata.allowIp.every(item => new cidr().range(item) != null)) {
+  if (!Array.isArray(requestdata.allowIp) || requestdata.allowIp.some(item => new cidr().range(item) == null)) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',

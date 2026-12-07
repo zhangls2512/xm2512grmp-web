@@ -6,13 +6,16 @@ import callfunction from '../../callfunction'
 import request from '../../request'
 import router from '../../router'
 const accesstoken = cookie.get('accessToken')
-const orderdesc = ref('')
 const type = ref('classic')
-const csr = ref('')
 const template = ref([])
 const templatedisplay = ref(true)
 const domains = ref([])
 const domain = ref('')
+const autonewtemplate = ref(false)
+const templatedesc = ref('')
+const csr = ref('')
+const replacecertificate = ref('')
+const orderdesc = ref('')
 const keytype = ref('rsa')
 const rsakeysize = ref('2048')
 const ecdsakeysize = ref('prime256v1')
@@ -20,8 +23,6 @@ const mldsakeysize = ref('65')
 const environmenttype = ref('production')
 const certificatetype = ref('classic')
 const autoneworder = ref('ari')
-const autonewtemplate = ref(false)
-const templatedesc = ref('')
 async function getTemplate() {
   const res = await request({
     apiPath: '/ssl/getTemplateList',
@@ -118,9 +119,10 @@ async function newOrder() {
     functionName: 'newSslOrder',
     data: {
       accessToken: accesstoken,
-      desc: orderdesc.value,
       csr: csrused,
       domains: domainsused,
+      replaceCertificate: replacecertificate.value,
+      desc: orderdesc.value,
       keyType: keytypeused,
       keySize: keysizeused,
       environmentType: environmenttype.value,
@@ -188,6 +190,9 @@ async function newOrder() {
             </tiny-grid-column>
           </tiny-grid>
         </div>
+      </tiny-form-item>
+      <tiny-form-item label="替换证书">
+        <tiny-input v-model="replacecertificate" type="textarea" autosize placeholder="请输入替换证书"></tiny-input>
       </tiny-form-item>
       <tiny-form-item v-if="type == 'classic'" label="存入模板">
         <tiny-switch v-model="autonewtemplate"></tiny-switch>

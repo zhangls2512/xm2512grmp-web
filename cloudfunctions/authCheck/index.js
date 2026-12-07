@@ -232,7 +232,7 @@ exports.main = async (event) => {
             errFix: '无修复建议'
           }
         }
-        if (!event.service.every(item => data.service.includes(item))) {
+        if (event.service.some(item => !data.service.includes(item))) {
           return {
             errCode: 3002,
             errMsg: '产品/功能未开通',
@@ -321,7 +321,7 @@ exports.main = async (event) => {
             errFix: '无修复建议'
           }
         }
-        if (!event.service.every(item => data.service.includes(item))) {
+        if (event.service.some(item => !data.service.includes(item))) {
           return {
             errCode: 3002,
             errMsg: '产品/功能未开通',
@@ -364,7 +364,7 @@ exports.main = async (event) => {
       }).get()
       if (res.data.length > 0) {
         const data = res.data[0]
-        if (!event.service.every(item => data.service.includes(item))) {
+        if (event.service.some(item => !data.service.includes(item))) {
           return {
             errCode: 3002,
             errMsg: '产品/功能未开通',

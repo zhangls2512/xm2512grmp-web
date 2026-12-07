@@ -18,13 +18,7 @@ exports.main = async (event) => {
       errFix: '传递有效的accessToken或accessKey参数'
     }
   }
-  if (!Array.isArray(requestdata.id) || requestdata.id.length == 0 || requestdata.id.length > 20 || !requestdata.id.every(item => {
-    if (typeof (item) == 'string' && item.length == 32) {
-      return true
-    } else {
-      return false
-    }
-  })) {
+  if (!Array.isArray(requestdata.id) || requestdata.id.length == 0 || requestdata.id.length > 20 || requestdata.id.some(item => typeof (item) != 'string' || item.length != 32)) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',

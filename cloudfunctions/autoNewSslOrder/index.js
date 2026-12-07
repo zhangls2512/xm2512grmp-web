@@ -83,13 +83,21 @@ exports.main = async () => {
         directoryurl = 'https://acme-staging-v02.api.letsencrypt.org/directory'
       }
       const accountkey = userdata.accountKey[item.environmentType]
+      let replacecertificate = ''
+      if (item.certificate.length > 0) {
+        const certificateres = await app.downloadFile({
+          fileID: item.certificate[0].value
+        })
+        replacecertificate = certificateres.fileContent.toString()
+      }
       let acmeorder
       try {
         const acmeorderres = await acme.api.newOrder({
           directoryUrl: directoryurl,
           accountKey: accountkey,
           domains: item.domains,
-          profile: item.certificateType
+          profile: item.certificateType,
+          replaceCertificate: replacecertificate
         })
         acmeorder = acmeorderres
       } catch (err) {
@@ -141,7 +149,7 @@ exports.main = async () => {
           isNoticeOrderNearexpire: false,
           keySize: item.keySize,
           keyType: item.keyType,
-          orderEndDate: new Date(acmeorder.orderInfo.expires).getTime(),
+          orderEndDate: Date.parse(acmeorder.orderInfo.expires),
           orderUrl: acmeorder.orderUrl,
           privateKey: '',
           status: 'pending',
@@ -372,13 +380,21 @@ exports.main = async () => {
         directoryurl = 'https://acme-staging-v02.api.letsencrypt.org/directory'
       }
       const accountkey = userdata.accountKey[item.environmentType]
+      let replacecertificate = ''
+      if (item.certificate.length > 0) {
+        const certificateres = await app.downloadFile({
+          fileID: item.certificate[0].value
+        })
+        replacecertificate = certificateres.fileContent.toString()
+      }
       let acmeorder
       try {
         const acmeorderres = await acme.api.newOrder({
           directoryUrl: directoryurl,
           accountKey: accountkey,
           domains: item.domains,
-          profile: item.certificateType
+          profile: item.certificateType,
+          replaceCertificate: replacecertificate
         })
         acmeorder = acmeorderres
       } catch (err) {
@@ -430,7 +446,7 @@ exports.main = async () => {
           isNoticeOrderNearexpire: false,
           keySize: item.keySize,
           keyType: item.keyType,
-          orderEndDate: new Date(acmeorder.orderInfo.expires).getTime(),
+          orderEndDate: Date.parse(acmeorder.orderInfo.expires),
           orderUrl: acmeorder.orderUrl,
           privateKey: '',
           status: 'pending',

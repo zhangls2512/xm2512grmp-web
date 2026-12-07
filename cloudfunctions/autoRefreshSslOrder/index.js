@@ -357,8 +357,8 @@ exports.main = async () => {
         }
       })
       const leafcertificateinfo = acme.crypto.getCertificateInfo(certificatesres[0])[0]
-      const certificatestartdate = (leafcertificateinfo.startDate).getTime()
-      const certificateenddate = (leafcertificateinfo.endDate).getTime()
+      const certificatestartdate = leafcertificateinfo.startDate.getTime()
+      const certificateenddate = leafcertificateinfo.endDate.getTime()
       let directoryurl = ''
       if (item.environmentType == 'production') {
         directoryurl = 'https://acme-v02.api.letsencrypt.org/directory'
@@ -373,8 +373,8 @@ exports.main = async () => {
       await db.collection('sslorder').where({
         _id: item._id
       }).update({
-        ariStartDate: new Date(arires.suggestedWindow.start).getTime(),
-        ariEndDate: new Date(arires.suggestedWindow.end).getTime(),
+        ariStartDate: Date.parse(arires.suggestedWindow.start),
+        ariEndDate: Date.parse(arires.suggestedWindow.end),
         certificate: certificate,
         certificateEndDate: certificateenddate,
         certificateStartDate: certificatestartdate,

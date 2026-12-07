@@ -29,10 +29,10 @@ exports.main = async (event) => {
   if (!Number.isInteger(requestdata.duration) || requestdata.duration < 0) {
     success = false
   }
-  if (!Array.isArray(requestdata.excludeTime) || !requestdata.excludeTime.every(item => Number.isInteger(item) && item >= requestdata.startTime)) {
+  if (!Array.isArray(requestdata.excludeTime) || requestdata.excludeTime.some(item => !Number.isInteger(item) || item < requestdata.startTime)) {
     success = false
   }
-  if (!Array.isArray(requestdata.tag) || !requestdata.tag.every(item => typeof (item) == 'string' && item)) {
+  if (!Array.isArray(requestdata.tag) || requestdata.tag.some(item => typeof (item) != 'string' || !item)) {
     success = false
   }
   if (!requestdata.location) {
@@ -53,13 +53,13 @@ exports.main = async (event) => {
   if (typeof (requestdata.bz) != 'string') {
     success = false
   }
-  if (!Array.isArray(requestdata.allowGetUids) || !requestdata.allowGetUids.every(item => typeof (item) == 'string' && item.length == 8)) {
+  if (!Array.isArray(requestdata.allowGetUids) || requestdata.allowGetUids.some(item => typeof (item) != 'string' || item.length != 8)) {
     success = false
   }
-  if (!Array.isArray(requestdata.allowCompleteUids) || !requestdata.allowCompleteUids.every(item => typeof (item) == 'string' && item.length == 8)) {
+  if (!Array.isArray(requestdata.allowCompleteUids) || requestdata.allowCompleteUids.some(item => typeof (item) != 'string' || item.length != 8)) {
     success = false
   }
-  if (!Array.isArray(requestdata.allowReviewUids) || !requestdata.allowReviewUids.every(item => typeof (item) == 'string' && item.length == 8)) {
+  if (!Array.isArray(requestdata.allowReviewUids) || requestdata.allowReviewUids.some(item => typeof (item) != 'string' || item.length != 8)) {
     success = false
   }
   const validcompletemodes = ['single', 'multiple']

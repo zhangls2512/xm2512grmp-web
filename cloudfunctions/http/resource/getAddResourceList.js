@@ -26,13 +26,7 @@ exports.main = async (event) => {
     })
   }
   let tag = db.command.neq(null)
-  if (Array.isArray(requestdata.tag) && requestdata.tag.length > 0 && requestdata.tag.every(item => {
-    if (typeof (item) == 'string' && item) {
-      return true
-    } else {
-      return false
-    }
-  })) {
+  if (Array.isArray(requestdata.tag) && requestdata.tag.length > 0 && requestdata.tag.every(item => typeof (item) == 'string' && item)) {
     tag = db.command.all([...new Set(requestdata.tag)])
   }
   let checkversionupdate = false

@@ -107,7 +107,7 @@ exports.main = async (event) => {
             status: citem.status
           }
           if (citem.validated) {
-            challenge.validated = new Date(citem.validated).getTime()
+            challenge.validated = Date.parse(citem.validated)
           }
           if (citem.error) {
             challenge.error = citem.error.detail
@@ -138,7 +138,7 @@ exports.main = async (event) => {
           identifier: aitem.identifier.value,
           wildcard: aitem.wildcard ? true : false,
           status: aitem.status,
-          expires: new Date(aitem.expires).getTime(),
+          expires: Date.parse(aitem.expires),
           challenges: challenges
         })
       })

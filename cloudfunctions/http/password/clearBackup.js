@@ -19,7 +19,7 @@ exports.main = async (event) => {
     }
   }
   const validtypes = ['password', 'info', 'tag']
-  if (!Array.isArray(requestdata.types) || requestdata.types.length == 0 || !requestdata.types.every(item => validtypes.includes(item))) {
+  if (!Array.isArray(requestdata.types) || requestdata.types.length == 0 || requestdata.types.some(item => !validtypes.includes(item))) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',

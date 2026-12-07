@@ -22,7 +22,7 @@ exports.main = async (event) => {
       msg: '请求参数错误'
     }
   }
-  if (!Array.isArray(requestdata.permission) || !requestdata.permission.every(item => ['newTodo', 'getTodo'].includes(item))) {
+  if (!Array.isArray(requestdata.permission) || requestdata.permission.some(item => !['newTodo', 'getTodo'].includes(item))) {
     return {
       code: 400,
       msg: '请求参数错误'

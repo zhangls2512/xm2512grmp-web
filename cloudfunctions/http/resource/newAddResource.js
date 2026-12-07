@@ -25,13 +25,7 @@ exports.main = async (event) => {
       errFix: '传递有效的resourceId参数'
     }
   }
-  if (!Array.isArray(requestdata.tag) || !requestdata.tag.every(item => {
-    if (typeof (item) == 'string' && item) {
-      return true
-    } else {
-      return false
-    }
-  })) {
+  if (!Array.isArray(requestdata.tag) || requestdata.tag.some(item => typeof (item) != 'string' || !item)) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',

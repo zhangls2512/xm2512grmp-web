@@ -25,13 +25,7 @@ exports.main = async (event) => {
       errFix: '传递有效的id参数'
     }
   }
-  if (!Array.isArray(requestdata.allowUpdateUser) || !requestdata.allowUpdateUser.every(item => {
-    if (typeof (item) == 'string' && item.length == 32) {
-      return true
-    } else {
-      return false
-    }
-  })) {
+  if (!Array.isArray(requestdata.allowUpdateUser) || requestdata.allowUpdateUser.some(item => typeof (item) != 'string' || item.length != 32)) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',

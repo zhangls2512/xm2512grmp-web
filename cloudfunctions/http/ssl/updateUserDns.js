@@ -40,7 +40,7 @@ exports.main = async (event) => {
       errFix: '传递有效的keySecret参数'
     }
   }
-  if (!Array.isArray(requestdata.domains) || requestdata.domains.some(item => !item)) {
+  if (!Array.isArray(requestdata.domains) || requestdata.domains.some(item => typeof (item) != 'string' || !item)) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',

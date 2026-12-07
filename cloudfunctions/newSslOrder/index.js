@@ -25,9 +25,13 @@ exports.main = async (event) => {
     }
     let csr = ''
     let domains = []
+    let replacecertificate = ''
     let desc = ''
     let keytype = ''
     let keysize = ''
+    if (typeof (event.replaceCertificate) == 'string') {
+      replacecertificate = event.replaceCertificate
+    }
     if (typeof (event.desc) == 'string' && event.desc.length <= 20) {
       desc = event.desc
     }
@@ -54,6 +58,13 @@ exports.main = async (event) => {
         }
       }
       domains = [...new Set(event.domains)]
+      if (domains.some(item => typeof (item) != 'string' || !item)) {
+        return {
+          errCode: 1001,
+          errMsg: '请求参数错误',
+          errFix: '传递有效的domains参数'
+        }
+      }
       const validkeytypes = ['rsa', 'ecdsa']
       if (!validkeytypes.includes(event.keyType)) {
         return {
@@ -99,6 +110,13 @@ exports.main = async (event) => {
           }
         }
         domains = [...new Set(san)]
+        if (domains.some(item => typeof (item) != 'string' || !item)) {
+          return {
+            errCode: 1001,
+            errMsg: '请求参数错误',
+            errFix: '传递有效的csr参数'
+          }
+        }
         csr = event.csr
         const keyres = acme.crypto.getKeyInfo(csrres.publicKey)
         if (!keyres) {
@@ -227,7 +245,8 @@ exports.main = async (event) => {
           directoryUrl: directoryurl,
           accountKey: accountkey,
           domains: domains,
-          profile: event.certificateType
+          profile: event.certificateType,
+          replaceCertificate: replacecertificate
         })
         acmeorder = acmeorderres
       } catch (err) {
@@ -237,13 +256,15 @@ exports.main = async (event) => {
             errMsg: 'CA返回错误，错误信息：' + err.detail,
             errFix: '联系客服'
           }
-        } else {
+        }
+        if (err.code) {
           return {
             errCode: 8002,
             errMsg: '请求CA服务器失败，错误信息：' + err.code,
             errFix: '联系客服'
           }
         }
+        throw err
       }
       const orderres = await db.collection('sslorder').add({
         ariEndDate: 0,
@@ -263,7 +284,7 @@ exports.main = async (event) => {
         isNoticeOrderNearexpire: false,
         keySize: keysize,
         keyType: keytype,
-        orderEndDate: new Date(acmeorder.orderInfo.expires).getTime(),
+        orderEndDate: Date.parse(acmeorder.orderInfo.expires),
         orderUrl: acmeorder.orderUrl,
         privateKey: '',
         status: 'pending',
