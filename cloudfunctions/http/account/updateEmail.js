@@ -20,7 +20,7 @@ exports.main = async (event) => {
       errFix: '传递有效的verifyType参数'
     }
   }
-  if (typeof (requestdata.verifyCode) != 'string') {
+  if (typeof (requestdata.verifyCode) != 'string' || !requestdata.verifyCode) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',

@@ -99,7 +99,7 @@ exports.main = async (event) => {
       clientdatajson = event.clientDataJSON
       signature = event.signature
     } else {
-      if (typeof (event.verifyCode) != 'string') {
+      if (typeof (event.verifyCode) != 'string' || !event.verifyCode) {
         return {
           errCode: 1001,
           errMsg: '请求参数错误',

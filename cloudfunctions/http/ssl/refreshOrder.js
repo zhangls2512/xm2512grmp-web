@@ -145,7 +145,7 @@ exports.main = async (event) => {
       }
       const certificatefiles = data.certificate.map(item => item.value)
       deletefiles = deletefiles.concat(certificatefiles)
-      if (deletefiles.length != 0) {
+      if (deletefiles.length > 0) {
         await app.deleteFile({
           fileList: deletefiles
         })

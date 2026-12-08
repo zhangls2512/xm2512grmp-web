@@ -11,14 +11,14 @@ exports.main = async (event) => {
     }
   }
   const requestdata = JSON.parse(event.body)
-  if (typeof (requestdata.id) != 'string') {
+  if (typeof (requestdata.id) != 'string' || !requestdata.id) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',
       errFix: '传递有效的id参数'
     }
   }
-  if (typeof (requestdata.pushToken) != 'string') {
+  if (typeof (requestdata.pushToken) != 'string' || !requestdata.pushToken) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',

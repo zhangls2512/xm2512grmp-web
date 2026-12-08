@@ -19,7 +19,7 @@ exports.main = async (event) => {
       errFix: '传递有效的product参数'
     }
   }
-  if (typeof (requestdata.pushToken) != 'string') {
+  if (typeof (requestdata.pushToken) != 'string' || !requestdata.pushToken) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',

@@ -30,7 +30,7 @@ exports.main = async (event) => {
       errFix: '传递有效的accessToken或accessKey参数'
     }
   }
-  if (typeof (requestdata.deviceToken) != 'string') {
+  if (typeof (requestdata.deviceToken) != 'string' || !requestdata.deviceToken) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',
@@ -45,7 +45,7 @@ exports.main = async (event) => {
       errFix: '传递有效的product参数'
     }
   }
-  if (typeof (requestdata.invitationcode) != 'string') {
+  if (typeof (requestdata.invitationcode) != 'string' || !requestdata.invitationcode) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',
