@@ -52,7 +52,7 @@ exports.main = async (event) => {
     }
   }
   const vipcodeinfo = vipcoderes.data[0]
-  if (vipcodeinfo.endDate > 0 && vipcodeinfo.endDate < Date.now()) {
+  if (vipcodeinfo.endDate > 0 && Date.now() > vipcodeinfo.endDate) {
     return {
       errCode: 8001,
       errMsg: '会员兑换码已过期',

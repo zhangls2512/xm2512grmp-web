@@ -127,7 +127,7 @@ exports.main = async (event) => {
           errFix: '传递有效的verifyCode参数'
         }
       }
-      if (event.verifyType == 'ticket' && event.verifyCode.length != 60) {
+      if (event.verifyType == 'ticket' && !event.verifyCode) {
         return {
           errCode: 1001,
           errMsg: '请求参数错误',
@@ -179,7 +179,7 @@ exports.main = async (event) => {
       let accesstoken = account.accessToken
       const enddate = Date.now() + account.duration * 86400000
       if (Date.now() > account.endDate) {
-        const outaccesstoken = account._id + '\0' + nanoid(60)
+        const outaccesstoken = account._id + '\0' + nanoid(64)
         accesstoken = sm4.encrypt(outaccesstoken, process.env.key)
       }
       await db.collection('account').where({

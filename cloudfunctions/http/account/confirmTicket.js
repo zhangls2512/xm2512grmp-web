@@ -18,7 +18,7 @@ exports.main = async (event) => {
       errFix: '传递有效的accessToken参数'
     }
   }
-  if (typeof (requestdata.ticket) != 'string' || requestdata.ticket.length != 60) {
+  if (typeof (requestdata.ticket) != 'string' || !requestdata.ticket) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',
@@ -50,7 +50,7 @@ exports.main = async (event) => {
       }
     }
     const ticket = ticketres.data[0]
-    if (ticket.endDate < Date.now()) {
+    if (Date.now() > ticket.endDate) {
       return {
         errCode: 8001,
         errMsg: 'ticket已过期',

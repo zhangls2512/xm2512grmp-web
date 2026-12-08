@@ -77,7 +77,7 @@ exports.main = async (event) => {
         await db.collection('productuser').add({
           noticeSetting: [],
           product: 'account',
-          webhookToken: nanoid(15) + uid + nanoid(15),
+          webhookToken: nanoid(16) + uid + nanoid(16),
           webhookUrl: '',
           uid: uid
         })
@@ -95,7 +95,7 @@ exports.main = async (event) => {
         await db.collection('productuser').add({
           noticeSetting: [],
           product: 'admin',
-          webhookToken: nanoid(15) + uid + nanoid(15),
+          webhookToken: nanoid(16) + uid + nanoid(16),
           webhookUrl: '',
           uid: uid
         })
@@ -117,7 +117,7 @@ exports.main = async (event) => {
             personalizedRecommendation: false,
             tag: []
           },
-          webhookToken: nanoid(15) + uid + nanoid(15),
+          webhookToken: nanoid(16) + uid + nanoid(16),
           webhookUrl: '',
           uid: uid
         })
@@ -135,7 +135,7 @@ exports.main = async (event) => {
         await db.collection('productuser').add({
           noticeSetting: [],
           product: 'resourcecreator',
-          webhookToken: nanoid(15) + uid + nanoid(15),
+          webhookToken: nanoid(16) + uid + nanoid(16),
           webhookUrl: '',
           uid: uid
         })
@@ -206,7 +206,7 @@ exports.main = async (event) => {
             autoSubmitOrder: false
           },
           stagingLimit: 5,
-          webhookToken: nanoid(15) + uid + nanoid(15),
+          webhookToken: nanoid(16) + uid + nanoid(16),
           webhookUrl: '',
           uid: uid
         })
@@ -229,11 +229,11 @@ exports.main = async (event) => {
       }
       if (event.service == 'password') {
         await db.collection('productuser').add({
-          invitationCode: nanoid(15) + uid + nanoid(15),
+          invitationCode: nanoid(16) + uid + nanoid(16),
           noticeSetting: [],
           product: 'password',
           vipEndDate: -1,
-          webhookToken: nanoid(15) + uid + nanoid(15),
+          webhookToken: nanoid(16) + uid + nanoid(16),
           webhookUrl: '',
           uid: uid
         })
@@ -249,11 +249,11 @@ exports.main = async (event) => {
       }
       if (event.service == 'todo') {
         await db.collection('productuser').add({
-          invitationCode: nanoid(15) + uid + nanoid(15),
+          invitationCode: nanoid(16) + uid + nanoid(16),
           noticeSetting: [],
           product: 'todo',
           backupMaxCount: 10,
-          webhookToken: nanoid(15) + uid + nanoid(15),
+          webhookToken: nanoid(16) + uid + nanoid(16),
           webhookUrl: '',
           uid: uid
         })

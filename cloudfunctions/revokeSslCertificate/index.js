@@ -81,19 +81,38 @@ exports.main = async (event) => {
         }
       }
       const data = orderres.data[0]
+      if (data.certificate.length == 0) {
+        return {
+          errCode: 8001,
+          errMsg: '订单下无证书',
+          errFix: '无修复建议'
+        }
+      }
       const userres = await db.collection('productuser').where({
         product: 'ssl',
         uid: res.result.account._id
       }).get()
       let directoryurl = ''
-      let accountkey = ''
       if (data.environmentType == 'production') {
         directoryurl = 'https://acme-v02.api.letsencrypt.org/directory'
-        accountkey = userres.data[0].accountKey.production
       }
       if (data.environmentType == 'staging') {
         directoryurl = 'https://acme-staging-v02.api.letsencrypt.org/directory'
-        accountkey = userres.data[0].accountKey.staging
+      }
+      const accountkey = userres.data[0].accountKey[data.environmentType]
+      if (!accountkey && !data.privateKey) {
+        return {
+          errCode: 8002,
+          errMsg: 'ACME账户已停用且订单无私钥',
+          errFix: '无修复建议'
+        }
+      }
+      let certificatekey = ''
+      if (!accountkey) {
+        const certificatekeyres = await app.downloadFile({
+          fileID: data.privateKey
+        })
+        certificatekey = certificatekeyres.fileContent.toString()
       }
       const certificateres = await app.downloadFile({
         fileID: data.certificate[0].value
@@ -102,20 +121,21 @@ exports.main = async (event) => {
         await acme.api.revokeCertificate({
           directoryUrl: directoryurl,
           accountKey: accountkey,
+          certificateKey: certificatekey,
           certificate: certificateres.fileContent.toString(),
           reason: event.reason
         })
       } catch (err) {
         if (err.detail) {
           return {
-            errCode: 8002,
+            errCode: 8003,
             errMsg: 'CA返回错误，错误信息：' + err.detail,
             errFix: '联系客服'
           }
         }
         if (err.code) {
           return {
-            errCode: 8003,
+            errCode: 8004,
             errMsg: '请求CA服务器失败，错误信息：' + err.code,
             errFix: '联系客服'
           }

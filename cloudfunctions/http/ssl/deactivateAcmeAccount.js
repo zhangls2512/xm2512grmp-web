@@ -74,7 +74,7 @@ exports.main = async (event) => {
     if (orderres.data.length > 0) {
       return {
         errCode: 8000,
-        errMsg: 'ACME账户存在订单',
+        errMsg: '订单未清空',
         errFix: '无修复建议'
       }
     }

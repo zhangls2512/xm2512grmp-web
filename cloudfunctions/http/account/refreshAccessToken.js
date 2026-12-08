@@ -66,7 +66,7 @@ exports.main = async (event) => {
   } else {
     const account = res.result.account
     const enddate = Date.now() + account.duration * 86400000
-    const outaccesstoken = account._id + '\0' + nanoid(60)
+    const outaccesstoken = account._id + '\0' + nanoid(64)
     const accesstoken = sm4.encrypt(outaccesstoken, process.env.key)
     await db.collection('account').where({
       _id: account._id

@@ -11,7 +11,7 @@ exports.main = async (event) => {
       errFix: '使用POST方法请求'
     }
   }
-  const ticket = nanoid(60)
+  const ticket = nanoid(64)
   await db.collection('ticket').add({
     ticket: ticket,
     endDate: Date.now() + 60000,

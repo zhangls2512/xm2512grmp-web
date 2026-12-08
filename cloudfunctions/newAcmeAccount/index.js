@@ -77,7 +77,7 @@ exports.main = async (event) => {
       if (userres.data[0].accountKey[event.accountType]) {
         return {
           errCode: 8000,
-          errMsg: 'ACME账户处于可用状态',
+          errMsg: 'ACME账户可用',
           errFix: '无修复建议'
         }
       }

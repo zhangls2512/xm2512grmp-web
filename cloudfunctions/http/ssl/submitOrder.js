@@ -90,6 +90,13 @@ exports.main = async (event) => {
       directoryurl = 'https://acme-staging-v02.api.letsencrypt.org/directory'
     }
     const accountkey = userdata.accountKey[data.environmentType]
+    if (!accountkey) {
+      return {
+        errCode: 8002,
+        errMsg: 'ACME账户已停用',
+        errFix: '无修复建议'
+      }
+    }
     let csr = ''
     let privatekey = ''
     if (data.csr) {
@@ -116,14 +123,14 @@ exports.main = async (event) => {
     } catch (err) {
       if (err.detail) {
         return {
-          errCode: 8002,
+          errCode: 8003,
           errMsg: 'CA返回错误，错误信息：' + err.detail,
           errFix: '联系客服'
         }
       }
       if (err.code) {
         return {
-          errCode: 8003,
+          errCode: 8004,
           errMsg: '请求CA服务器失败，错误信息：' + err.code,
           errFix: '联系客服'
         }

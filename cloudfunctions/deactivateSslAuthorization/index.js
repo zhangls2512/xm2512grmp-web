@@ -79,23 +79,38 @@ exports.main = async (event) => {
           errFix: '无修复建议'
         }
       }
+      const data = orderres.data[0]
+      if (data.orderEndDate < Date.now()) {
+        return {
+          errCode: 8001,
+          errMsg: '订单已截止',
+          errFix: '无修复建议'
+        }
+      }
+      const acmeorderres = await acme.api.getOrderInfo(data.orderUrl)
+      if (!acmeorderres.authorizations.includes(event.url)) {
+        return {
+          errCode: 8002,
+          errMsg: '授权不存在',
+          errFix: '无修复建议'
+        }
+      }
       const userres = await db.collection('productuser').where({
         product: 'ssl',
         uid: res.result.account._id
       }).get()
       let directoryurl = ''
-      if (orderres.data[0].environmentType == 'production') {
+      if (data.environmentType == 'production') {
         directoryurl = 'https://acme-v02.api.letsencrypt.org/directory'
       }
-      if (orderres.data[0].environmentType == 'staging') {
+      if (data.environmentType == 'staging') {
         directoryurl = 'https://acme-staging-v02.api.letsencrypt.org/directory'
       }
-      const accountkey = userres.data[0].accountKey[orderres.data[0].environmentType]
-      const acmeorderres = await acme.api.getOrderInfo(orderres.data[0].orderUrl)
-      if (!acmeorderres.authorizations.includes(event.url)) {
+      const accountkey = userres.data[0].accountKey[data.environmentType]
+      if (!accountkey) {
         return {
-          errCode: 8001,
-          errMsg: '授权不存在',
+          errCode: 8003,
+          errMsg: 'ACME账户已停用',
           errFix: '无修复建议'
         }
       }
@@ -112,14 +127,14 @@ exports.main = async (event) => {
       } catch (err) {
         if (err.detail) {
           return {
-            errCode: 8002,
+            errCode: 8004,
             errMsg: 'CA返回错误，错误信息：' + err.detail,
             errFix: '联系客服'
           }
         }
         if (err.code) {
           return {
-            errCode: 8003,
+            errCode: 8005,
             errMsg: '请求CA服务器失败，错误信息：' + err.code,
             errFix: '联系客服'
           }

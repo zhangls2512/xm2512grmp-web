@@ -67,94 +67,117 @@ exports.main = async () => {
       const userdata = userres.data[0]
       if (userdata.setting.autoSubmitOrder) {
         const accountkey = userdata.accountKey[item.environmentType]
-        let csr = ''
-        let privatekey = ''
-        if (item.csr) {
-          csr = item.csr
-        } else {
-          if (item.keyType == 'rsa') {
-            privatekey = acme.crypto.generateRSAKeyPair(item.keySize).privateKey
-          }
-          if (item.keyType == 'ecdsa') {
-            privatekey = acme.crypto.generateECDSAKeyPair(item.keySize).privateKey
-          }
-          csr = acme.crypto.generateCsr({
-            subjectAltName: item.domains,
-            privateKey: privatekey
-          })
-        }
-        try {
-          await acme.api.finalizeOrder({
-            directoryUrl: directoryurl,
-            accountKey: accountkey,
-            orderUrl: item.orderUrl,
-            csr: csr
-          })
-        } catch (err) {
-          if (err.detail) {
-            app.callFunction({
-              name: 'sendEmail',
-              data: {
-                uid: item.uid,
-                noticeName: 'ssl_email_autosubmitorderresult',
-                subject: 'SSL证书自动提交订单结果',
-                text: '您的账号“SSL证书”产品首域名/IP地址为“' + item.domains[0] + '”的订单（ID：' + item._id + '）自动提交订单失败，原因：CA返回错误，错误信息：' + err.detail + '。'
-              }
-            })
-            app.callFunction({
-              name: 'sendWebhook',
-              data: {
-                uid: item.uid,
-                data: {
-                  noticeName: 'ssl_webhook_autosubmitorderresult',
-                  orderId: item._id,
-                  status: 'fail',
-                  reason: 'caerror',
-                  errmsg: err.detail
-                }
-              }
-            })
-          }
-          return
-        }
-        if (privatekey) {
-          const uploadres = await app.uploadFile({
-            cloudPath: 'sslorder/' + item._id + '/' + item.domains[0] + '.key',
-            fileContent: Buffer.from(privatekey)
-          })
-          await db.collection('sslorder').where({
-            _id: item._id
-          }).update({
-            privateKey: uploadres.fileID,
-            status: 'processing'
-          })
-        } else {
-          await db.collection('sslorder').where({
-            _id: item._id
-          }).update({
-            status: 'processing'
-          })
-        }
-        app.callFunction({
-          name: 'sendEmail',
-          data: {
-            uid: item.uid,
-            noticeName: 'ssl_email_autosubmitorderresult',
-            subject: 'SSL证书自动提交订单结果',
-            text: '您的账号“SSL证书”产品首域名/IP地址为“' + item.domains[0] + '”的订单（ID：' + item._id + '）自动提交订单成功。'
-          }
-        })
-        app.callFunction({
-          name: 'sendWebhook',
-          data: {
-            uid: item.uid,
-            data: {
-              noticeName: 'ssl_webhook_autosubmitorderresult',
-              orderId: item._id,
-              status: 'success'
+        if (accountkey) {
+          let csr = ''
+          let privatekey = ''
+          if (item.csr) {
+            csr = item.csr
+          } else {
+            if (item.keyType == 'rsa') {
+              privatekey = acme.crypto.generateRSAKeyPair(item.keySize).privateKey
             }
+            if (item.keyType == 'ecdsa') {
+              privatekey = acme.crypto.generateECDSAKeyPair(item.keySize).privateKey
+            }
+            csr = acme.crypto.generateCsr({
+              subjectAltName: item.domains,
+              privateKey: privatekey
+            })
           }
-        })
+          try {
+            await acme.api.finalizeOrder({
+              directoryUrl: directoryurl,
+              accountKey: accountkey,
+              orderUrl: item.orderUrl,
+              csr: csr
+            })
+          } catch (err) {
+            if (err.detail) {
+              app.callFunction({
+                name: 'sendEmail',
+                data: {
+                  uid: item.uid,
+                  noticeName: 'ssl_email_autosubmitorderresult',
+                  subject: 'SSL证书自动提交订单结果',
+                  text: '您的账号“SSL证书”产品首域名/IP地址为“' + item.domains[0] + '”的订单（ID：' + item._id + '）自动提交订单失败，原因：CA返回错误，错误信息：' + err.detail + '。'
+                }
+              })
+              app.callFunction({
+                name: 'sendWebhook',
+                data: {
+                  uid: item.uid,
+                  data: {
+                    noticeName: 'ssl_webhook_autosubmitorderresult',
+                    orderId: item._id,
+                    status: 'fail',
+                    reason: 'caerror',
+                    errmsg: err.detail
+                  }
+                }
+              })
+            }
+            return
+          }
+          if (privatekey) {
+            const uploadres = await app.uploadFile({
+              cloudPath: 'sslorder/' + item._id + '/' + item.domains[0] + '.key',
+              fileContent: Buffer.from(privatekey)
+            })
+            await db.collection('sslorder').where({
+              _id: item._id
+            }).update({
+              privateKey: uploadres.fileID,
+              status: 'processing'
+            })
+          } else {
+            await db.collection('sslorder').where({
+              _id: item._id
+            }).update({
+              status: 'processing'
+            })
+          }
+          app.callFunction({
+            name: 'sendEmail',
+            data: {
+              uid: item.uid,
+              noticeName: 'ssl_email_autosubmitorderresult',
+              subject: 'SSL证书自动提交订单结果',
+              text: '您的账号“SSL证书”产品首域名/IP地址为“' + item.domains[0] + '”的订单（ID：' + item._id + '）自动提交订单成功。'
+            }
+          })
+          app.callFunction({
+            name: 'sendWebhook',
+            data: {
+              uid: item.uid,
+              data: {
+                noticeName: 'ssl_webhook_autosubmitorderresult',
+                orderId: item._id,
+                status: 'success'
+              }
+            }
+          })
+        } else {
+          app.callFunction({
+            name: 'sendEmail',
+            data: {
+              uid: item.uid,
+              noticeName: 'ssl_email_autosubmitorderresult',
+              subject: 'SSL证书自动提交订单结果',
+              text: '您的账号“SSL证书”产品首域名/IP地址为“' + item.domains[0] + '”的订单（ID：' + item._id + '）自动提交订单失败，原因：ACME账户已停用。'
+            }
+          })
+          app.callFunction({
+            name: 'sendWebhook',
+            data: {
+              uid: item.uid,
+              data: {
+                noticeName: 'ssl_email_autosubmitorderresult',
+                status: 'fail',
+                reason: 'acmeaccountdeactivated'
+              }
+            }
+          })
+        }
       }
     }
   })
@@ -179,94 +202,117 @@ exports.main = async () => {
       const userdata = userres.data[0]
       if (userdata.setting.autoSubmitOrder) {
         const accountkey = userdata.accountKey[item.environmentType]
-        let csr = ''
-        let privatekey = ''
-        if (item.csr) {
-          csr = item.csr
-        } else {
-          if (item.keyType == 'rsa') {
-            privatekey = acme.crypto.generateRSAKeyPair(item.keySize).privateKey
-          }
-          if (item.keyType == 'ecdsa') {
-            privatekey = acme.crypto.generateECDSAKeyPair(item.keySize).privateKey
-          }
-          csr = acme.crypto.generateCsr({
-            subjectAltName: item.domains,
-            privateKey: privatekey
-          })
-        }
-        try {
-          await acme.api.finalizeOrder({
-            directoryUrl: directoryurl,
-            accountKey: accountkey,
-            orderUrl: item.orderUrl,
-            csr: csr
-          })
-        } catch (err) {
-          if (err.detail) {
-            app.callFunction({
-              name: 'sendEmail',
-              data: {
-                uid: item.uid,
-                noticeName: 'ssl_email_autosubmitorderresult',
-                subject: 'SSL证书自动提交订单结果',
-                text: '您的账号“SSL证书”产品首域名/IP地址为“' + item.domains[0] + '”的订单（ID：' + item._id + '）自动提交订单失败，原因：CA返回错误，错误信息：' + err.detail + '。'
-              }
-            })
-            app.callFunction({
-              name: 'sendWebhook',
-              data: {
-                uid: item.uid,
-                data: {
-                  noticeName: 'ssl_webhook_autosubmitorderresult',
-                  orderId: item._id,
-                  status: 'fail',
-                  reason: 'caerror',
-                  errmsg: err.detail
-                }
-              }
-            })
-          }
-          return
-        }
-        if (privatekey) {
-          const uploadres = await app.uploadFile({
-            cloudPath: 'sslorder/' + item._id + '/' + item.domains[0] + '.key',
-            fileContent: Buffer.from(privatekey)
-          })
-          await db.collection('sslorder').where({
-            _id: item._id
-          }).update({
-            privateKey: uploadres.fileID,
-            status: 'processing'
-          })
-        } else {
-          await db.collection('sslorder').where({
-            _id: item._id
-          }).update({
-            status: 'processing'
-          })
-        }
-        app.callFunction({
-          name: 'sendEmail',
-          data: {
-            uid: item.uid,
-            noticeName: 'ssl_email_autosubmitorderresult',
-            subject: 'SSL证书自动提交订单结果',
-            text: '您的账号“SSL证书”产品首域名/IP地址为“' + item.domains[0] + '”的订单（ID：' + item._id + '）自动提交订单成功。'
-          }
-        })
-        app.callFunction({
-          name: 'sendWebhook',
-          data: {
-            uid: item.uid,
-            data: {
-              noticeName: 'ssl_webhook_autosubmitorderresult',
-              orderId: item._id,
-              status: 'success'
+        if (accountkey) {
+          let csr = ''
+          let privatekey = ''
+          if (item.csr) {
+            csr = item.csr
+          } else {
+            if (item.keyType == 'rsa') {
+              privatekey = acme.crypto.generateRSAKeyPair(item.keySize).privateKey
             }
+            if (item.keyType == 'ecdsa') {
+              privatekey = acme.crypto.generateECDSAKeyPair(item.keySize).privateKey
+            }
+            csr = acme.crypto.generateCsr({
+              subjectAltName: item.domains,
+              privateKey: privatekey
+            })
           }
-        })
+          try {
+            await acme.api.finalizeOrder({
+              directoryUrl: directoryurl,
+              accountKey: accountkey,
+              orderUrl: item.orderUrl,
+              csr: csr
+            })
+          } catch (err) {
+            if (err.detail) {
+              app.callFunction({
+                name: 'sendEmail',
+                data: {
+                  uid: item.uid,
+                  noticeName: 'ssl_email_autosubmitorderresult',
+                  subject: 'SSL证书自动提交订单结果',
+                  text: '您的账号“SSL证书”产品首域名/IP地址为“' + item.domains[0] + '”的订单（ID：' + item._id + '）自动提交订单失败，原因：CA返回错误，错误信息：' + err.detail + '。'
+                }
+              })
+              app.callFunction({
+                name: 'sendWebhook',
+                data: {
+                  uid: item.uid,
+                  data: {
+                    noticeName: 'ssl_webhook_autosubmitorderresult',
+                    orderId: item._id,
+                    status: 'fail',
+                    reason: 'caerror',
+                    errmsg: err.detail
+                  }
+                }
+              })
+            }
+            return
+          }
+          if (privatekey) {
+            const uploadres = await app.uploadFile({
+              cloudPath: 'sslorder/' + item._id + '/' + item.domains[0] + '.key',
+              fileContent: Buffer.from(privatekey)
+            })
+            await db.collection('sslorder').where({
+              _id: item._id
+            }).update({
+              privateKey: uploadres.fileID,
+              status: 'processing'
+            })
+          } else {
+            await db.collection('sslorder').where({
+              _id: item._id
+            }).update({
+              status: 'processing'
+            })
+          }
+          app.callFunction({
+            name: 'sendEmail',
+            data: {
+              uid: item.uid,
+              noticeName: 'ssl_email_autosubmitorderresult',
+              subject: 'SSL证书自动提交订单结果',
+              text: '您的账号“SSL证书”产品首域名/IP地址为“' + item.domains[0] + '”的订单（ID：' + item._id + '）自动提交订单成功。'
+            }
+          })
+          app.callFunction({
+            name: 'sendWebhook',
+            data: {
+              uid: item.uid,
+              data: {
+                noticeName: 'ssl_webhook_autosubmitorderresult',
+                orderId: item._id,
+                status: 'success'
+              }
+            }
+          })
+        } else {
+          app.callFunction({
+            name: 'sendEmail',
+            data: {
+              uid: item.uid,
+              noticeName: 'ssl_email_autosubmitorderresult',
+              subject: 'SSL证书自动提交订单结果',
+              text: '您的账号“SSL证书”产品首域名/IP地址为“' + item.domains[0] + '”的订单（ID：' + item._id + '）自动提交订单失败，原因：ACME账户已停用。'
+            }
+          })
+          app.callFunction({
+            name: 'sendWebhook',
+            data: {
+              uid: item.uid,
+              data: {
+                noticeName: 'ssl_email_autosubmitorderresult',
+                status: 'fail',
+                reason: 'acmeaccountdeactivated'
+              }
+            }
+          })
+        }
       }
     }
     if (status == 'invalid') {
@@ -357,8 +403,8 @@ exports.main = async () => {
         }
       })
       const leafcertificateinfo = acme.crypto.getCertificateInfo(certificatesres[0])[0]
-      const certificatestartdate = leafcertificateinfo.startDate.getTime()
-      const certificateenddate = leafcertificateinfo.endDate.getTime()
+      const certificatestartdate = (leafcertificateinfo.startDate).getTime()
+      const certificateenddate = (leafcertificateinfo.endDate).getTime()
       let directoryurl = ''
       if (item.environmentType == 'production') {
         directoryurl = 'https://acme-v02.api.letsencrypt.org/directory'
@@ -403,7 +449,7 @@ exports.main = async () => {
     }
   })
   const validordersres = await db.collection('sslorder').where({
-    certificateEndDate: db.command.lte(Date.now()),
+    certificateEndDate: db.command.lt(Date.now()),
     status: 'valid'
   }).orderBy('createDate', 'asc').get()
   validordersres.data.filter(item => item.certificateEndDate != 0).forEach(async (item) => {

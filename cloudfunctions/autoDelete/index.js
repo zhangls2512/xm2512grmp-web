@@ -12,9 +12,25 @@ exports.main = async () => {
       pass: process.env.mailtoken
     }
   })
-  const startdate = Date.now() - 604800000
+  const now = Date.now()
+  db.collection('ticket').where({
+    endDate: db.command.lt(now)
+  }).remove()
+  db.collection('emailcode').where({
+    timeStamp: db.command.lt(now - 300000)
+  }).remove()
+  db.collection('emailcode').where({
+    used: true
+  }).remove()
+  db.collection('loginlog').where({
+    date: db.command.lte(now - 2592000000)
+  }).remove()
+  const sevendaysago = now - 604800000
+  db.collection('dnstask').where({
+    updateDate: db.command.lte(sevendaysago)
+  }).remove()
   const res = await db.collection('account').where({
-    endDate: db.command.lte(startdate),
+    endDate: db.command.lte(sevendaysago),
     service: []
   }).orderBy('endDate', 'asc').get()
   res.data.forEach(async (item) => {
@@ -22,14 +38,14 @@ exports.main = async () => {
       uid: item._id
     }).limit(1).get()
     if (banres.data.length == 0) {
+      db.collection('externalaccount').where({
+        uid: item._id
+      }).remove()
+      db.collection('loginlog').where({
+        uid: item._id
+      }).remove()
       await db.collection('account').where({
         _id: item._id
-      }).remove()
-      await db.collection('externalaccount').where({
-        uid: item._id
-      }).remove()
-      await db.collection('loginlog').where({
-        uid: item._id
       }).remove()
       const email = item.email
       if (email) {

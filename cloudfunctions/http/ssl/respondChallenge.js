@@ -76,10 +76,30 @@ exports.main = async (event) => {
         errFix: '无修复建议'
       }
     }
-    if (orderres.data[0].status != 'pending') {
+    const data = orderres.data[0]
+    if (data.orderEndDate < Date.now()) {
       return {
         errCode: 8001,
-        errMsg: '订单状态为待授权时才可请求验证挑战',
+        errMsg: '订单已截止',
+        errFix: '无修复建议'
+      }
+    }
+    const authorization = await acme.api.getOrderAuthorization(data.orderUrl)
+    let challenge
+    authorization.forEach(aitem => {
+      challenge = aitem.challenge.find(citem => citem.url == requestdata.url)
+    })
+    if (!challenge) {
+      return {
+        errCode: 8002,
+        errMsg: '挑战不存在',
+        errFix: '无修复建议'
+      }
+    }
+    if (challenge.status != 'pending') {
+      return {
+        errCode: 8003,
+        errMsg: '挑战已验证',
         errFix: '无修复建议'
       }
     }
@@ -88,20 +108,17 @@ exports.main = async (event) => {
       uid: res.result.account._id
     }).get()
     let directoryurl = ''
-    if (orderres.data[0].environmentType == 'production') {
+    if (data.environmentType == 'production') {
       directoryurl = 'https://acme-v02.api.letsencrypt.org/directory'
     }
-    if (orderres.data[0].environmentType == 'staging') {
+    if (data.environmentType == 'staging') {
       directoryurl = 'https://acme-staging-v02.api.letsencrypt.org/directory'
     }
-    const accountkey = userres.data[0].accountKey[orderres.data[0].environmentType]
-    const authorization = await acme.api.getOrderAuthorization(orderres.data[0].orderUrl)
-    if (!authorization.some(item =>
-      item.challenges.some(challenge => challenge.url == requestdata.url)
-    )) {
+    const accountkey = userres.data[0].accountKey[data.environmentType]
+    if (!accountkey) {
       return {
-        errCode: 8002,
-        errMsg: '挑战不存在',
+        errCode: 8004,
+        errMsg: 'ACME账户已停用',
         errFix: '无修复建议'
       }
     }
@@ -118,14 +135,14 @@ exports.main = async (event) => {
     } catch (err) {
       if (err.detail) {
         return {
-          errCode: 8003,
+          errCode: 8005,
           errMsg: 'CA返回错误，错误信息：' + err.detail,
           errFix: '联系客服'
         }
       }
       if (err.code) {
         return {
-          errCode: 8004,
+          errCode: 8006,
           errMsg: '请求CA服务器失败，错误信息：' + err.code,
           errFix: '联系客服'
         }

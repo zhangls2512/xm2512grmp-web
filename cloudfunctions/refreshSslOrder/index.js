@@ -124,8 +124,8 @@ exports.main = async (event) => {
           }
         })
         const leafcertificateinfo = acme.crypto.getCertificateInfo(certificatesres[0])[0]
-        const certificatestartdate = leafcertificateinfo.startDate.getTime()
-        const certificateenddate = leafcertificateinfo.endDate.getTime()
+        const certificatestartdate = (leafcertificateinfo.startDate).getTime()
+        const certificateenddate = (leafcertificateinfo.endDate).getTime()
         const arires = await acme.api.getCertificateRenewalInfo({
           directoryUrl: directoryurl,
           certificate: certificatesres[0]
@@ -141,7 +141,7 @@ exports.main = async (event) => {
           status: 'valid'
         })
       }
-      if (data.status == 'valid' && data.certificateEndDate != 0 && data.certificateEndDate < Date.now()) {
+      if (data.status == 'valid' && data.certificateEndDate != 0 && Date.now() > data.certificateEndDate) {
         let deletefiles = []
         if (data.privateKey) {
           deletefiles.push(data.privateKey)

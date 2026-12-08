@@ -108,6 +108,9 @@ exports.main = async (event) => {
     await db.collection('sslorder').where({
       _id: requestdata.id
     }).remove()
+    await db.collection('dnstask').where({
+      orderId: requestdata.id
+    }).remove()
     return {
       errCode: 0,
       errMsg: '成功'

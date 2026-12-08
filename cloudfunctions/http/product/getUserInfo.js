@@ -71,7 +71,7 @@ exports.main = async (event) => {
     }).get()
     const data = userres.data[0]
     if (requestdata.product == 'password' && !data.invitationCode) {
-      const invitationCode = nanoid(15) + uid + nanoid(15)
+      const invitationCode = nanoid(16) + uid + nanoid(16)
       data.invitationCode = invitationCode
       await db.collection('productuser').where({
         product: requestdata.product,

@@ -267,7 +267,7 @@ exports.main = async (event) => {
         return {
           errCode: 3050,
           errMsg: '无效的accessKey',
-          errFix: '新增新的accessKey并使用'
+          errFix: '无修复建议'
         }
       }
       const uid = accesskey[0]
@@ -355,7 +355,7 @@ exports.main = async (event) => {
       return {
         errCode: 3050,
         errMsg: '无效的accessKey',
-        errFix: '新增新的accessKey并使用'
+        errFix: '无修复建议'
       }
     }
     if (event.type == 'cloudfunction') {
@@ -550,7 +550,7 @@ exports.main = async (event) => {
         }
       }
       const ticket = ticketres.data[0]
-      if (ticket.endDate < Date.now()) {
+      if (Date.now() > ticket.endDate) {
         return {
           errCode: 3061,
           errMsg: 'ticket已过期',
@@ -671,7 +671,7 @@ exports.main = async (event) => {
               },
               service: []
             })
-            const accesstoken = addres.id + '\0' + nanoid(60)
+            const accesstoken = addres.id + '\0' + nanoid(64)
             const encryptaccesstoken = sm4.encrypt(accesstoken, process.env.key)
             await db.collection('account').where({
               _id: addres.id
