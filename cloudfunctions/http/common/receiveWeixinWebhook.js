@@ -36,8 +36,8 @@ exports.main = async (event) => {
     }
   }
   const str = [process.env.wxxcxtoken, query.timestamp, query.nonce].sort().join('')
-  const sigature = crypto.createHash('sha1').update(str).digest('hex')
-  if (query.signature != sigature) {
+  const signature = crypto.createHash('sha1').update(str).digest('hex')
+  if (query.signature != signature) {
     return {
       errCode: 1001,
       errMsg: '签名校验失败',

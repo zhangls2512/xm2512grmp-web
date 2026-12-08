@@ -143,6 +143,9 @@ exports.main = async (event) => {
         throw err
       }
       const certificates = data.certificate.map(item => item.value)
+      if (data.privateKey) {
+        certificates.push(data.privateKey)
+      }
       await app.deleteFile({
         fileList: certificates
       })
