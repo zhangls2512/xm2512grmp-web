@@ -42,7 +42,8 @@ exports.main = async (event) => {
             timeStamp: timestamp,
             signature: signature
           }, {
-            timeout: 20000
+            timeout: 5000,
+            maxRedirects: 10
           })
           return {
             errCode: 0,

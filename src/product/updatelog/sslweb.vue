@@ -2,6 +2,16 @@
 document.title = '轩铭2512 - 更新日志 - SSL 证书（网页）'
 const data = [
   {
+    versionNumber: '1.0.11',
+    releaseDate: '2026-12-11',
+    logs: [
+      {
+        type: 'U',
+        content: '挑战支持测试验证'
+      }
+    ]
+  },
+  {
     versionNumber: '1.0.10',
     releaseDate: '2026-12-07',
     logs: [

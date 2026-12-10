@@ -87,9 +87,9 @@ async function newVipcode() {
     }
   })
   TinyModal.alert({
-    status: 'success',
     title: '新增成功',
     message: '兑换码：' + res.vipcode,
+    status: 'success',
     events: {
       confirm() {
         router.push('/product/admin/vipcodelist')

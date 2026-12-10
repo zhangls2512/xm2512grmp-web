@@ -534,6 +534,11 @@ const apis = ref([
   },
   {
     product: 'SSL 证书',
+    name: 'ssl_testVerifyChallenge',
+    desc: '测试验证挑战'
+  },
+  {
+    product: 'SSL 证书',
     name: 'ssl_deleteOrderPrivateKey',
     desc: '删除订单私钥'
   },
@@ -740,9 +745,9 @@ async function newAccessKey() {
   })
   newAccessKeyClose()
   TinyModal.alert({
-    status: 'success',
     title: '新增成功',
     message: 'accessKey：' + res.accessKey + '（请妥善保存。为了保证账号安全，不支持重新查看）',
+    status: 'success',
     events: {
       confirm() {
         getAccessKeys()

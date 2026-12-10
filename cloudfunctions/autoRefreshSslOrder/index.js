@@ -85,9 +85,11 @@ exports.main = async () => {
             })
           }
           try {
-            await acme.api.finalizeOrder({
+            const acmeclient = new acme.client.AcmeClient({
               directoryUrl: directoryurl,
-              accountKey: accountkey,
+              accountKey: accountkey
+            })
+            await acmeclient.finalizeOrder({
               orderUrl: item.orderUrl,
               csr: csr
             })
@@ -220,9 +222,11 @@ exports.main = async () => {
             })
           }
           try {
-            await acme.api.finalizeOrder({
+            const acmeclient = new acme.client.AcmeClient({
               directoryUrl: directoryurl,
-              accountKey: accountkey,
+              accountKey: accountkey
+            })
+            await acmeclient.finalizeOrder({
               orderUrl: item.orderUrl,
               csr: csr
             })

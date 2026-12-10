@@ -61,11 +61,34 @@ async function respondChallenge(url) {
   })
   get()
 }
+async function testVerifyChallenge(url) {
+  const res = await callfunction({
+    functionName: 'testVerifySslChallenge',
+    data: {
+      accessToken: accesstoken,
+      orderId: id,
+      url: url
+    }
+  })
+  const result = res.result
+  if (!result) {
+    TinyModal.message({
+      message: '测试验证不通过',
+      status: 'error'
+    })
+  }
+  if (result) {
+    TinyModal.message({
+      message: '测试验证通过',
+      status: 'success'
+    })
+  }
+}
 function error(error) {
   TinyModal.alert({
-    status: 'error',
     title: '不通过原因',
-    message: error
+    message: error,
+    status: 'error'
   })
 }
 </script>
@@ -142,10 +165,12 @@ function error(error) {
                 <tiny-popconfirm v-if="row.status == 'pending'" title="提示" message="只有一次验证机会，确定验证？" type="warning"
                   trigger="hover" @confirm="respondChallenge(row.url)">
                   <template #reference>
-                    <tiny-button type="info">验证</tiny-button>
+                    <tiny-button type="success">验证</tiny-button>
                   </template>
                 </tiny-popconfirm>
                 <tiny-button v-if="row.status == 'invalid'" type="info" @click="error(row.error)">原因</tiny-button>
+                <tiny-button v-if="row.status == 'pending'" type="info"
+                  @click="testVerifyChallenge(row.url)">测试验证</tiny-button>
               </div>
             </template>
           </tiny-grid-column>

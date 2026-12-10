@@ -90,7 +90,7 @@ exports.main = async (event) => {
       const authorization = await acme.api.getOrderAuthorization(data.orderUrl)
       let challenge
       authorization.forEach(aitem => {
-        challenge = aitem.challenge.find(citem => citem.url == event.url)
+        challenge = aitem.challenges.find(citem => citem.url == event.url)
       })
       if (!challenge) {
         return {

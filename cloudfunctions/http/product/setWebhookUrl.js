@@ -86,7 +86,8 @@ exports.main = async (event) => {
     if (requestdata.webhookUrl) {
       try {
         const { data } = await axios.get(requestdata.webhookUrl + '/xm2512webhooktoken/' + requestdata.product, {
-          timeout: 5000
+          timeout: 5000,
+          maxRedirects: 10
         })
         if (data != webhooktoken) {
           return {

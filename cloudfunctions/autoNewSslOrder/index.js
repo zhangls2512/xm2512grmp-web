@@ -91,11 +91,13 @@ exports.main = async () => {
           })
           replacecertificate = certificateres.fileContent.toString()
         }
+        const acmeclient = new acme.client.AcmeClient({
+          directoryUrl: directoryurl,
+          accountKey: accountkey
+        })
         let acmeorder
         try {
-          const acmeorderres = await acme.api.newOrder({
-            directoryUrl: directoryurl,
-            accountKey: accountkey,
+          const acmeorderres = await acmeclient.newOrder({
             domains: item.domains,
             profile: item.certificateType,
             replaceCertificate: replacecertificate
@@ -199,85 +201,78 @@ exports.main = async () => {
               stagingLimit: db.command.inc(-1)
             })
           }
+          await db.collection('sslorder').where({
+            _id: item._id
+          }).update({
+            isAutoNewOrder: true
+          })
+          app.callFunction({
+            name: 'sendEmail',
+            data: {
+              uid: item.uid,
+              noticeName: 'ssl_email_autoneworderresult',
+              subject: 'SSL证书产品自动新增续期订单结果',
+              text: '您的账号“SSL证书”产品自动新增续期订单成功，新订单ID：' + orderres.id + '。'
+            }
+          })
+          app.callFunction({
+            name: 'sendWebhook',
+            data: {
+              uid: item.uid,
+              data: {
+                noticeName: 'ssl_webhook_autoneworderresult',
+                status: 'success',
+                newOrderId: orderres.id
+              }
+            }
+          })
           if (userdata.setting.autoSetDns) {
-            const authorizations = await acme.api.getOrderAuthorization(acmeorder.orderUrl)
-            const authorizationdomains = authorizations.filter(item => item.status == 'pending').map(item => item.identifier.value)
-            const dnstasks = []
-            authorizationdomains.forEach((authorizationdomain, index) => {
-              userdata.dns.forEach(dnsitem => {
-                dnsitem.domains.forEach(dnsdomain => {
-                  if (dnsdomain && authorizationdomain.endsWith(dnsdomain) && dnsitem.keyId && dnsitem.keySecret) {
-                    dnstasks.push({
-                      accountKey: accountkey,
-                      authorization: authorizations[index],
-                      directoryUrl: directoryurl,
-                      dnsConfig: dnsitem,
-                      domain: authorizationdomain,
-                      error: '',
-                      orderId: orderres.id,
-                      status: 'setpending',
-                      uid: item.uid,
-                      updateDate: Date.now()
+            try {
+              const authorizations = await acme.api.getOrderAuthorization(acmeorder.orderUrl)
+              const allauthorizations = authorizations.filter(item => item.status == 'pending' && item.challenges.find(challenge => challenge.type.startsWith('dns-')))
+              if (userdata.setting.autoSubmitChallengeVerify == 'afterverify') {
+                const dnspersistauthorizations = allauthorizations.filter(item => item.challenges.find(challenge => challenge.type == 'dns-persist-01'))
+                for (let i = 0; i < dnspersistauthorizations.length; i++) {
+                  try {
+                    const aitem = dnspersistauthorizations[i]
+                    const verifyres = await acmeclient.verify({
+                      authorization: aitem,
+                      type: 'dns-persist-01'
                     })
+                    if (verifyres) {
+                      await acmeclient.respondChallenge(aitem.challenges.find(challenge => challenge.type == 'dns-persist-01').url)
+                      dnspersistauthorizations[i] = ''
+                    }
+                  } catch {
                   }
+                }
+              }
+              const dnstasks = []
+              allauthorizations.filter(item => item && item.challenges.find(challenge => challenge.type == 'dns-01')).forEach(aitem => {
+                userdata.dns.forEach(dnsitem => {
+                  dnsitem.domains.forEach(dnsdomain => {
+                    if (dnsdomain && aitem.identifier.value.endsWith(dnsdomain) && dnsitem.keyId && dnsitem.keySecret) {
+                      dnstasks.push({
+                        accountKey: accountkey,
+                        authorization: aitem,
+                        directoryUrl: directoryurl,
+                        dnsConfig: dnsitem,
+                        domain: aitem.identifier.value,
+                        error: '',
+                        orderId: orderres.id,
+                        status: 'setpending',
+                        uid: item.uid,
+                        updateDate: Date.now()
+                      })
+                    }
+                  })
                 })
               })
-            })
-            const promises = dnstasks.map(async (item) => {
-              await db.collection('dnstask').add(item)
-            })
-            await Promise.all(promises)
-            await db.collection('sslorder').where({
-              _id: item._id
-            }).update({
-              isAutoNewOrder: true
-            })
-            app.callFunction({
-              name: 'sendEmail',
-              data: {
-                uid: item.uid,
-                noticeName: 'ssl_email_autoneworderresult',
-                subject: 'SSL证书产品自动新增续期订单结果',
-                text: '您的账号“SSL证书”产品自动新增续期订单成功，新订单ID：' + orderres.id + '。'
-              }
-            })
-            app.callFunction({
-              name: 'sendWebhook',
-              data: {
-                uid: item.uid,
-                data: {
-                  noticeName: 'ssl_webhook_autoneworderresult',
-                  status: 'success',
-                  newOrderId: orderres.id
-                }
-              }
-            })
-          } else {
-            await db.collection('sslorder').where({
-              _id: item._id
-            }).update({
-              isAutoNewOrder: true
-            })
-            app.callFunction({
-              name: 'sendEmail',
-              data: {
-                uid: item.uid,
-                noticeName: 'ssl_email_autoneworderresult',
-                subject: 'SSL证书产品自动新增续期订单结果',
-                text: '您的账号“SSL证书”产品自动新增续期订单成功，新订单ID：' + orderres.id + '。'
-              }
-            })
-            app.callFunction({
-              name: 'sendWebhook',
-              data: {
-                uid: item.uid,
-                data: {
-                  noticeName: 'ssl_webhook_autoneworderresult',
-                  status: 'success',
-                  newOrderId: orderres.id
-                }
-              }
-            })
+              dnstasks.forEach(async (item) => {
+                db.collection('dnstask').add(item)
+              })
+            } catch {
+            }
           }
         }
       } else {
@@ -411,11 +406,13 @@ exports.main = async () => {
           })
           replacecertificate = certificateres.fileContent.toString()
         }
+        const acmeclient = new acme.client.AcmeClient({
+          directoryUrl: directoryurl,
+          accountKey: accountkey
+        })
         let acmeorder
         try {
-          const acmeorderres = await acme.api.newOrder({
-            directoryUrl: directoryurl,
-            accountKey: accountkey,
+          const acmeorderres = await acmeclient.newOrder({
             domains: item.domains,
             profile: item.certificateType,
             replaceCertificate: replacecertificate
@@ -519,85 +516,78 @@ exports.main = async () => {
               stagingLimit: db.command.inc(-1)
             })
           }
+          await db.collection('sslorder').where({
+            _id: item._id
+          }).update({
+            isAutoNewOrder: true
+          })
+          app.callFunction({
+            name: 'sendEmail',
+            data: {
+              uid: item.uid,
+              noticeName: 'ssl_email_autoneworderresult',
+              subject: 'SSL证书产品自动新增续期订单结果',
+              text: '您的账号“SSL证书”产品自动新增续期订单成功，新订单ID：' + orderres.id + '。'
+            }
+          })
+          app.callFunction({
+            name: 'sendWebhook',
+            data: {
+              uid: item.uid,
+              data: {
+                noticeName: 'ssl_webhook_autoneworderresult',
+                status: 'success',
+                newOrderId: orderres.id
+              }
+            }
+          })
           if (userdata.setting.autoSetDns) {
-            const authorizations = await acme.api.getOrderAuthorization(acmeorder.orderUrl)
-            const authorizationdomains = authorizations.filter(item => item.status == 'pending').map(item => item.identifier.value)
-            const dnstasks = []
-            authorizationdomains.forEach((authorizationdomain, index) => {
-              userdata.dns.forEach(dnsitem => {
-                dnsitem.domains.forEach(dnsdomain => {
-                  if (dnsdomain && authorizationdomain.endsWith(dnsdomain) && dnsitem.keyId && dnsitem.keySecret) {
-                    dnstasks.push({
-                      accountKey: accountkey,
-                      authorization: authorizations[index],
-                      directoryUrl: directoryurl,
-                      dnsConfig: dnsitem,
-                      domain: authorizationdomain,
-                      error: '',
-                      orderId: orderres.id,
-                      status: 'setpending',
-                      uid: item.uid,
-                      updateDate: Date.now()
+            try {
+              const authorizations = await acme.api.getOrderAuthorization(acmeorder.orderUrl)
+              const allauthorizations = authorizations.filter(item => item.status == 'pending' && item.challenges.find(challenge => challenge.type.startsWith('dns-')))
+              if (userdata.setting.autoSubmitChallengeVerify == 'afterverify') {
+                const dnspersistauthorizations = allauthorizations.filter(item => item.challenges.find(challenge => challenge.type == 'dns-persist-01'))
+                for (let i = 0; i < dnspersistauthorizations.length; i++) {
+                  try {
+                    const aitem = dnspersistauthorizations[i]
+                    const verifyres = await acmeclient.verify({
+                      authorization: aitem,
+                      type: 'dns-persist-01'
                     })
+                    if (verifyres) {
+                      await acmeclient.respondChallenge(aitem.challenges.find(challenge => challenge.type == 'dns-persist-01').url)
+                      dnspersistauthorizations[i] = ''
+                    }
+                  } catch {
                   }
+                }
+              }
+              const dnstasks = []
+              allauthorizations.filter(item => item && item.challenges.find(challenge => challenge.type == 'dns-01')).forEach(aitem => {
+                userdata.dns.forEach(dnsitem => {
+                  dnsitem.domains.forEach(dnsdomain => {
+                    if (dnsdomain && aitem.identifier.value.endsWith(dnsdomain) && dnsitem.keyId && dnsitem.keySecret) {
+                      dnstasks.push({
+                        accountKey: accountkey,
+                        authorization: aitem,
+                        directoryUrl: directoryurl,
+                        dnsConfig: dnsitem,
+                        domain: aitem.identifier.value,
+                        error: '',
+                        orderId: orderres.id,
+                        status: 'setpending',
+                        uid: item.uid,
+                        updateDate: Date.now()
+                      })
+                    }
+                  })
                 })
               })
-            })
-            const promises = dnstasks.map(async (item) => {
-              await db.collection('dnstask').add(item)
-            })
-            await Promise.all(promises)
-            await db.collection('sslorder').where({
-              _id: item._id
-            }).update({
-              isAutoNewOrder: true
-            })
-            app.callFunction({
-              name: 'sendEmail',
-              data: {
-                uid: item.uid,
-                noticeName: 'ssl_email_autoneworderresult',
-                subject: 'SSL证书产品自动新增续期订单结果',
-                text: '您的账号“SSL证书”产品自动新增续期订单成功，新订单ID：' + orderres.id + '。'
-              }
-            })
-            app.callFunction({
-              name: 'sendWebhook',
-              data: {
-                uid: item.uid,
-                data: {
-                  noticeName: 'ssl_webhook_autoneworderresult',
-                  status: 'success',
-                  newOrderId: orderres.id
-                }
-              }
-            })
-          } else {
-            await db.collection('sslorder').where({
-              _id: item._id
-            }).update({
-              isAutoNewOrder: true
-            })
-            app.callFunction({
-              name: 'sendEmail',
-              data: {
-                uid: item.uid,
-                noticeName: 'ssl_email_autoneworderresult',
-                subject: 'SSL证书产品自动新增续期订单结果',
-                text: '您的账号“SSL证书”产品自动新增续期订单成功，新订单ID：' + orderres.id + '。'
-              }
-            })
-            app.callFunction({
-              name: 'sendWebhook',
-              data: {
-                uid: item.uid,
-                data: {
-                  noticeName: 'ssl_webhook_autoneworderresult',
-                  status: 'success',
-                  newOrderId: orderres.id
-                }
-              }
-            })
+              dnstasks.forEach(async (item) => {
+                db.collection('dnstask').add(item)
+              })
+            } catch {
+            }
           }
         }
       } else {

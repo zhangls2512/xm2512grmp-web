@@ -141,10 +141,15 @@ exports.main = async (event) => {
             challenge.value = dnspersist01token(citem, aitem)
           }
           if (citem.type != 'dns-persist-01') {
-            challenge.value = acme.api.getChallengeKeyAuthorization({
+            const value = acme.api.getChallengeKeyAuthorization({
               challenge: citem,
               accountKey: accountkey
             })
+            if (citem.type == 'tls-alpn-01') {
+              challenge.value = value.toString('hex')
+            } else {
+              challenge.value = value
+            }
           }
           challenges.push(challenge)
         })

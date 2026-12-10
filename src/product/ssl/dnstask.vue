@@ -82,9 +82,9 @@ function orderinfo(orderid) {
 }
 function error(error) {
   TinyModal.alert({
-    status: 'error',
     title: '失败原因',
-    message: error
+    message: error,
+    status: 'error'
   })
 }
 async function endDnsTask(id) {

@@ -232,11 +232,13 @@ exports.main = async (event) => {
           errFix: '无修复建议'
         }
       }
+      const acmeclient = new acme.client.AcmeClient({
+        directoryUrl: directoryurl,
+        accountKey: accountkey
+      })
       let acmeorder = {}
       try {
-        const acmeorderres = await acme.api.newOrder({
-          directoryUrl: directoryurl,
-          accountKey: accountkey,
+        const acmeorderres = await acmeclient.newOrder({
           domains: domains,
           profile: event.certificateType,
           replaceCertificate: replacecertificate
@@ -329,32 +331,48 @@ exports.main = async (event) => {
       if (userdata.setting.autoSetDns) {
         try {
           const authorizations = await acme.api.getOrderAuthorization(acmeorder.orderUrl)
-          const authorizationdomains = authorizations.filter(item => item.status == 'pending').map(item => item.identifier.value)
+          const allauthorizations = authorizations.filter(item => item.status == 'pending' && item.challenges.find(challenge => challenge.type.startsWith('dns-')))
+          if (userdata.setting.autoSubmitChallengeVerify == 'afterverify') {
+            const dnspersistauthorizations = allauthorizations.filter(item => item.challenges.find(challenge => challenge.type == 'dns-persist-01'))
+            for (let i = 0; i < dnspersistauthorizations.length; i++) {
+              try {
+                const aitem = dnspersistauthorizations[i]
+                const verifyres = await acmeclient.verify({
+                  authorization: aitem,
+                  type: 'dns-persist-01'
+                })
+                if (verifyres) {
+                  await acmeclient.respondChallenge(aitem.challenges.find(challenge => challenge.type == 'dns-persist-01').url)
+                  dnspersistauthorizations[i] = ''
+                }
+              } catch {
+              }
+            }
+          }
           const dnstasks = []
-          authorizationdomains.forEach((authorizationdomain, index) => {
+          allauthorizations.filter(item => item && item.challenges.find(challenge => challenge.type == 'dns-01')).forEach(aitem => {
             userdata.dns.forEach(dnsitem => {
               dnsitem.domains.forEach(dnsdomain => {
-                if (dnsdomain && authorizationdomain.endsWith(dnsdomain) && dnsitem.keyId && dnsitem.keySecret) {
+                if (dnsdomain && aitem.identifier.value.endsWith(dnsdomain) && dnsitem.keyId && dnsitem.keySecret) {
                   dnstasks.push({
                     accountKey: accountkey,
-                    authorization: authorizations[index],
+                    authorization: aitem,
                     directoryUrl: directoryurl,
                     dnsConfig: dnsitem,
-                    domain: authorizationdomain,
+                    domain: aitem.identifier.value,
                     error: '',
                     orderId: orderres.id,
                     status: 'setpending',
-                    uid: res.result.account._id,
+                    uid: item.uid,
                     updateDate: Date.now()
                   })
                 }
               })
             })
           })
-          const promises = dnstasks.map(async (item) => {
-            await db.collection('dnstask').add(item)
+          dnstasks.forEach(async (item) => {
+            db.collection('dnstask').add(item)
           })
-          await Promise.all(promises)
         } catch {
         }
       }
