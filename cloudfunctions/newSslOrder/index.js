@@ -198,9 +198,10 @@ exports.main = async (event) => {
     if (res.result.errCode != 0) {
       return res.result
     } else {
+      const uid = res.result.account._id
       const userres = await db.collection('productuser').where({
         product: 'ssl',
-        uid: res.result.account._id
+        uid: uid
       }).get()
       const userdata = userres.data[0]
       if (event.environmentType == 'production' && userdata.productionLimit <= 0) {
@@ -283,12 +284,12 @@ exports.main = async (event) => {
         orderUrl: acmeorder.orderUrl,
         privateKey: '',
         status: 'pending',
-        uid: res.result.account._id
+        uid: uid
       })
       if (event.environmentType == 'production') {
         await db.collection('productuser').where({
           product: 'ssl',
-          uid: res.result.account._id
+          uid: uid
         }).update({
           productionLimit: db.command.inc(-1)
         })
@@ -297,13 +298,13 @@ exports.main = async (event) => {
           date: Date.now(),
           number: 1,
           reason: '新增订单（ID：' + orderres.id + '）',
-          uid: res.result.account._id
+          uid: uid
         })
         if (userdata.productionLimit == 1) {
           app.callFunction({
             name: 'sendEmail',
             data: {
-              uid: res.result.account._id,
+              uid: uid,
               noticeName: 'ssl_email_limitempty',
               subject: 'SSL证书产品额度耗尽通知',
               text: '您的账号“SSL证书”产品额度已耗尽。'
@@ -312,7 +313,7 @@ exports.main = async (event) => {
           app.callFunction({
             name: 'sendWebhook',
             data: {
-              uid: res.result.account._id,
+              uid: uid,
               data: {
                 noticeName: 'ssl_webhook_limitempty'
               }
@@ -323,7 +324,7 @@ exports.main = async (event) => {
       if (event.environmentType == 'staging') {
         await db.collection('productuser').where({
           product: 'ssl',
-          uid: res.result.account._id
+          uid: uid
         }).update({
           stagingLimit: db.command.inc(-1)
         })
@@ -363,7 +364,7 @@ exports.main = async (event) => {
                     error: '',
                     orderId: orderres.id,
                     status: 'setpending',
-                    uid: item.uid,
+                    uid: uid,
                     updateDate: Date.now()
                   })
                 }

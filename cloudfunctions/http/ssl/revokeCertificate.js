@@ -66,9 +66,10 @@ exports.main = async (event) => {
   if (res.result.errCode != 0) {
     return res.result
   } else {
+    const uid = res.result.account._id
     const orderres = await db.collection('sslorder').where({
       _id: requestdata.orderId,
-      uid: res.result.account._id
+      uid: uid
     }).get()
     if (orderres.data.length == 0) {
       return {
@@ -87,7 +88,7 @@ exports.main = async (event) => {
     }
     const userres = await db.collection('productuser').where({
       product: 'ssl',
-      uid: res.result.account._id
+      uid: uid
     }).get()
     let directoryurl = ''
     if (data.environmentType == 'production') {

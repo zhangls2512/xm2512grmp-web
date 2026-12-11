@@ -64,9 +64,10 @@ exports.main = async (event) => {
   if (res.result.errCode != 0) {
     return res.result
   } else {
+    const uid = res.result.account._id
     const resourceaddres = await db.collection('resourceadd').where({
       resourceId: requestdata.resourceId,
-      uid: res.result.account._id
+      uid: uid
     }).get()
     if (resourceaddres.data.length == 0) {
       const resourceres = await db.collection('resource').where({
@@ -84,7 +85,7 @@ exports.main = async (event) => {
         name: resourceres.data[0].name,
         resourceId: requestdata.resourceId,
         tag: [...new Set(requestdata.tag)],
-        uid: res.result.account._id,
+        uid: uid,
         version: resourceres.data[0].version
       })
       return {

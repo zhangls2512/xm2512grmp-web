@@ -72,7 +72,7 @@ exports.main = async (event) => {
     let added = false
     let canupdate = false
     const data = resourceres.data[0]
-    if (data.uid == res.result.account._id) {
+    if (data.uid == uid) {
       canupdate = true
     }
     if (!data.uid) {
