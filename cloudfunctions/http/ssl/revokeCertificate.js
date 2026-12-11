@@ -149,6 +149,7 @@ exports.main = async (event) => {
     await db.collection('sslorder').where({
       _id: requestdata.orderId
     }).update({
+      privateKey: '',
       certificate: []
     })
     return {

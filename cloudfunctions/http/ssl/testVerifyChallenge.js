@@ -128,14 +128,22 @@ exports.main = async (event) => {
       directoryUrl: directoryurl,
       accountKey: accountkey
     })
-    const verifyres = await acmeclient.verify({
-      authorization: authorization[authorizationindex],
-      type: challenge.type
-    })
-    return {
-      errCode: 0,
-      errMsg: '成功',
-      result: verifyres
+    try {
+      const verifyres = await acmeclient.verify({
+        authorization: authorization[authorizationindex],
+        type: challenge.type
+      })
+      return {
+        errCode: 0,
+        errMsg: '成功',
+        result: verifyres
+      }
+    } catch {
+      return {
+        errCode: 0,
+        errMsg: '成功',
+        result: false
+      }
     }
   }
 }
