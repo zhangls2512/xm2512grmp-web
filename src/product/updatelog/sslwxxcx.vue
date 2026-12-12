@@ -2,6 +2,20 @@
 document.title = '轩铭2512 - 更新日志 - SSL 证书（微信小程序）'
 const data = [
   {
+    versionNumber: '2.2.6',
+    releaseDate: '2026-12-11',
+    logs: [
+      {
+        type: 'U',
+        content: '挑战支持测试验证'
+      },
+      {
+        type: 'F',
+        content: '修复了一些已知的问题'
+      }
+    ]
+  },
+  {
     versionNumber: '2.2.5',
     releaseDate: '2026-12-08',
     logs: [
