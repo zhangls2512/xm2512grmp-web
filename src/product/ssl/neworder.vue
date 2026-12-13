@@ -18,8 +18,8 @@ const csr = ref('')
 const replacecertificate = ref('')
 const orderdesc = ref('')
 const keytype = ref('rsa')
-const rsakeysize = ref('2048')
-const ecdsakeysize = ref('prime256v1')
+const rsakeysize = ref('3072')
+const ecdsakeysize = ref('secp384r1')
 const mldsakeysize = ref('65')
 const environmenttype = ref('production')
 const certificatetype = ref('classic')
@@ -207,22 +207,22 @@ async function newOrder() {
       </tiny-form-item>
       <tiny-form-item v-if="type == 'classic'" label="密钥类型">
         <tiny-radio-group v-model="keytype">
-          <tiny-radio label="rsa">RSA</tiny-radio>
-          <tiny-radio label="ecdsa">ECDSA</tiny-radio>
-          <tiny-radio label="mldsa" disabled>MLDSA</tiny-radio>
+          <tiny-radio label="rsa">RSA（兼容性好）</tiny-radio>
+          <tiny-radio label="ecdsa">ECDSA（速度更快）</tiny-radio>
+          <tiny-radio label="mldsa" disabled>MLDSA（后量子未来）</tiny-radio>
         </tiny-radio-group>
       </tiny-form-item>
       <tiny-form-item v-if="type == 'classic' && keytype == 'rsa'" label="密钥位数">
         <tiny-radio-group v-model="rsakeysize">
           <tiny-radio label="2048">2048</tiny-radio>
-          <tiny-radio label="3072">3072</tiny-radio>
+          <tiny-radio label="3072">3072（推荐）</tiny-radio>
           <tiny-radio label="4096">4096</tiny-radio>
         </tiny-radio-group>
       </tiny-form-item>
       <tiny-form-item v-if="type == 'classic' && keytype == 'ecdsa'" label="密钥曲线">
         <tiny-radio-group v-model="ecdsakeysize">
           <tiny-radio label="prime256v1">prime256v1</tiny-radio>
-          <tiny-radio label="secp384r1">secp384r1</tiny-radio>
+          <tiny-radio label="secp384r1">secp384r1（推荐）</tiny-radio>
         </tiny-radio-group>
       </tiny-form-item>
       <tiny-form-item v-if="type == 'classic' && keytype == 'mldsa'" label="格维度">
@@ -256,8 +256,8 @@ async function newOrder() {
       </tiny-form-item>
       <tiny-form-item label="自动续期">
         <tiny-radio-group v-model="autoneworder">
-          <tiny-radio label="ari">CA 建议</tiny-radio>
-          <tiny-radio label="nearexpire">即将到期</tiny-radio>
+          <tiny-radio label="ari">CA 建议（提前 30 天）</tiny-radio>
+          <tiny-radio label="nearexpire">即将到期（提前 3 天）</tiny-radio>
           <tiny-radio label="close">关闭</tiny-radio>
         </tiny-radio-group>
       </tiny-form-item>
