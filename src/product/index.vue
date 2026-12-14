@@ -1,6 +1,9 @@
 <script setup>
 document.title = '轩铭2512'
 const endyear = new Date().getFullYear()
+function redirect(url) {
+  open(url)
+}
 </script>
 
 <template>
@@ -137,7 +140,20 @@ const endyear = new Date().getFullYear()
               <div class="large-bold-text">智能阅卷系统</div>
               <div class="sp">
                 <a href="https://www.npmjs.com/package/@zhangxm2512/xm2512yuejuan" target="_blank">npm</a>
-                <a href="https://appgallery.huawei.com/apptest/AbN5vJgP7M2" target="_blank">鸿蒙 App</a>
+                <tiny-dropdown :show-icon="false">
+                  <template #default>
+                    <div>鸿蒙 App</div>
+                  </template>
+                  <template #dropdown>
+                    <tiny-dropdown-menu placement="bottom-start">
+                      <tiny-dropdown-item @click="redirect('https://appgallery.huawei.com/apptest/AbN5vJgP7M2')">AppTest
+                        邀请测试</tiny-dropdown-item>
+                      <tiny-dropdown-item
+                        @click="redirect('https://gitcode.com/zhangls2512/yuejuan-hmapp/releases')">侧载安装包（仅支持鸿蒙
+                        PC）</tiny-dropdown-item>
+                    </tiny-dropdown-menu>
+                  </template>
+                </tiny-dropdown>
               </div>
             </div>
           </div>
