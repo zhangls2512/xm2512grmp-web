@@ -25,18 +25,20 @@ export default async function callfunction({ functionName, data }) {
       message: '错误信息：' + res.result.errMsg + '；修复方法：' + res.result.errFix,
       position: 'top-right'
     })
-    throw '接口调用失败'
+    if (res.result.errCode == 3002) {
+      open('/product/account/product', '_blank')
+    }
+    throw '失败'
   } catch (err) {
     loading.close()
-    if (err == '接口调用失败') {
-      throw new Error('接口调用失败')
+    if (err != '失败') {
+      TinyNotify({
+        type: 'error',
+        title: '请求失败',
+        message: String(err),
+        position: 'top-right'
+      })
     }
-    TinyNotify({
-      type: 'error',
-      title: '请求失败',
-      message: String(err),
-      position: 'top-right'
-    })
     throw err
   }
 }

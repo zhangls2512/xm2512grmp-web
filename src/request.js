@@ -30,16 +30,18 @@ export default async function request({ apiPath, body }) {
       message: '错误信息：' + data.errMsg + '；修复方法：' + data.errFix,
       position: 'top-right'
     })
+    if (data.errCode == 3002) {
+      open('/product/account/product', '_blank')
+    }
     throw '失败'
   } catch (err) {
     loading.close()
-    if (err == '失败') {
-      throw err
+    if (err != '失败') {
+      TinyModal.message({
+        message: '请求失败：' + err.message,
+        status: 'error'
+      })
     }
-    TinyModal.message({
-      message: '请求失败：' + err.message,
-      status: 'error'
-    })
     throw err
   }
 }

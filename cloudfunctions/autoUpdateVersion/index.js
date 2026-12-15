@@ -172,11 +172,13 @@ exports.main = async () => {
     })
   } catch (err) {
     console.log(err)
-    await nodemailertransport.sendMail({
-      from: 'zhangls2512@vip.qq.com',
-      to: '2300990296@qq.com',
-      subject: '接口内部错误通知',
-      text: '接口：autoUpdateVersion\n堆栈：' + err.stack
-    })
+    if (err.code != 'ETIMEDOUT') {
+      await nodemailertransport.sendMail({
+        from: 'zhangls2512@vip.qq.com',
+        to: '2300990296@qq.com',
+        subject: '接口内部错误通知',
+        text: '接口：autoUpdateVersion\n堆栈：' + err.stack
+      })
+    }
   }
 }
