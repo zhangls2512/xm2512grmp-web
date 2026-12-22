@@ -212,7 +212,7 @@ async function getEmailCode() {
               </tiny-form-item>
               <tiny-form-item v-if="type == 'password'" label="密码">
                 <tiny-input v-model="code" type="password" clearable show-password minlength="8" maxlength="32"
-                  autocomplete="password" placeholder="请输入密码"></tiny-input>
+                  autocomplete="current-password" placeholder="请输入密码"></tiny-input>
               </tiny-form-item>
               <tiny-form-item v-if="type == 'mfa'" label="MFA">
                 <tiny-input v-model="code" clearable minlength="6" maxlength="6" autocomplete="one-time-code"
