@@ -174,7 +174,7 @@ async function deleteAddResource(resourceid) {
     apiPath: '/resource/deleteAddResource',
     body: {
       accessToken: accesstoken,
-      resourceId: resourceid
+      id: resourceid
     }
   })
   TinyModal.message({

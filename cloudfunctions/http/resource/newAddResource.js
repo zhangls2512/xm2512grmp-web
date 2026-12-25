@@ -18,11 +18,11 @@ exports.main = async (event) => {
       errFix: '传递有效的accessToken或accessKey参数'
     }
   }
-  if (typeof (requestdata.resourceId) != 'string' || requestdata.resourceId.length != 32) {
+  if (typeof (requestdata.id) != 'string' || requestdata.id.length != 32) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',
-      errFix: '传递有效的resourceId参数'
+      errFix: '传递有效的id参数'
     }
   }
   if (!Array.isArray(requestdata.tag) || requestdata.tag.some(item => typeof (item) != 'string' || !item)) {
@@ -66,12 +66,12 @@ exports.main = async (event) => {
   } else {
     const uid = res.result.account._id
     const resourceaddres = await db.collection('resourceadd').where({
-      resourceId: requestdata.resourceId,
+      resourceId: requestdata.id,
       uid: uid
     }).get()
     if (resourceaddres.data.length == 0) {
       const resourceres = await db.collection('resource').where({
-        _id: requestdata.resourceId,
+        _id: requestdata.id,
         releaseStatus: 'release'
       }).get()
       if (resourceres.data.length == 0) {
@@ -83,7 +83,7 @@ exports.main = async (event) => {
       }
       await db.collection('resourceadd').add({
         name: resourceres.data[0].name,
-        resourceId: requestdata.resourceId,
+        resourceId: requestdata.id,
         tag: [...new Set(requestdata.tag)],
         uid: uid,
         version: resourceres.data[0].version

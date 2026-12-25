@@ -27,7 +27,7 @@ async function get() {
       apiPath: '/resource/checkResource',
       body: {
         accessToken: accesstoken,
-        resourceId: id
+        id: id
       }
     })
     added.value = checkres.added
@@ -84,7 +84,7 @@ async function newAdd() {
     apiPath: '/resource/newAddResource',
     body: {
       accessToken: accesstoken,
-      resourceId: id,
+      id: id,
       tag: tags.value
     }
   })
@@ -100,7 +100,7 @@ async function deleteAdd() {
     apiPath: '/resource/deleteAddResource',
     body: {
       accessToken: accesstoken,
-      resourceId: id
+      id: id
     }
   })
   TinyModal.message({

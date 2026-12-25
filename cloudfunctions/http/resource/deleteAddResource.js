@@ -18,11 +18,11 @@ exports.main = async (event) => {
       errFix: '传递有效的accessToken或accessKey参数'
     }
   }
-  if (typeof (requestdata.resourceId) != 'string' || requestdata.resourceId.length != 32) {
+  if (typeof (requestdata.id) != 'string' || requestdata.id.length != 32) {
     return {
       errCode: 1001,
       errMsg: '请求参数错误',
-      errFix: '传递有效的resourceId参数'
+      errFix: '传递有效的id参数'
     }
   }
   let type = ''
@@ -58,7 +58,7 @@ exports.main = async (event) => {
     return res.result
   } else {
     const deleteres = await db.collection('resourceadd').where({
-      resourceId: requestdata.resourceId,
+      resourceId: requestdata.id,
       uid: res.result.account._id
     }).remove()
     if (deleteres.deleted == 0) {
