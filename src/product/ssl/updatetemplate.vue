@@ -2,12 +2,19 @@
 document.title = '轩铭2512 - SSL 证书 - 修改模板'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import cookie from 'js-cookie'
 import request from '../../request'
 import router from '../../router'
+import { getCookie } from '../../util'
 const route = useRoute()
 const id = route.query.id
-const accesstoken = cookie.get('accessToken')
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const domains = ref([])
 const domain = ref('')
 const desc = ref('')
@@ -22,7 +29,6 @@ async function get() {
   domains.value = res.data.domains
   desc.value = res.data.desc
 }
-get()
 function add() {
   if (domains.value.length >= 100) {
     TinyModal.message({

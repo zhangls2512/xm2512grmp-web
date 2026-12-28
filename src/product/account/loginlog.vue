@@ -1,9 +1,16 @@
 <script setup>
 document.title = '轩铭2512 - 统一账号 - 账号管理 - 登录日志'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const loginlog = ref([])
 async function get() {
   const res = await request({
@@ -27,7 +34,6 @@ async function get() {
   }))
   loginlog.value = outloginlog
 }
-get()
 </script>
 
 <template>

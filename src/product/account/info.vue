@@ -1,13 +1,19 @@
 <script setup>
 document.title = '轩铭2512 - 统一账号 - 账号管理 - 基本信息'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import qrcode from 'qrcode'
 import validator from 'validator'
 import request from '../../request'
 import router from '../../router'
-import { base64url, time } from '../../util'
-const accesstoken = cookie.get('accessToken')
+import { base64url, deleteCookie, getCookie, time } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const accountinfo = ref({})
 const passkey = ref([])
 const externalaccount = ref([])
@@ -85,9 +91,8 @@ async function get() {
   getAccountInfo()
   getExternalAccount()
 }
-get()
-function logOut() {
-  cookie.remove('accessToken')
+async function logOut() {
+  await deleteCookie('accessToken')
   router.push('/product/account/login')
 }
 async function copy(value) {

@@ -1,17 +1,24 @@
 <script setup>
 document.title = '轩铭2512 - 资源投稿 - 通知管理'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import validator from 'validator'
 import request from '../../request'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const webhookurl = ref('')
 const webhooktoken = ref('')
 const webhookdialog = ref(false)
 const url = ref('')
 const emailresult = ref(false)
 const webhookresult = ref(false)
-async function getUserInfo() {
+async function get() {
   const res = await request({
     apiPath: '/product/getUserInfo',
     body: {
@@ -30,7 +37,6 @@ async function getUserInfo() {
     webhookresult.value = true
   }
 }
-getUserInfo()
 async function copy() {
   await navigator.clipboard.writeText(webhooktoken.value)
   TinyModal.message({
@@ -69,7 +75,7 @@ async function setWebhookUrl() {
     message: '设置成功',
     status: 'success'
   })
-  getUserInfo()
+  get()
 }
 async function changeEmailResult(zt) {
   let wz = '开启'
@@ -87,7 +93,7 @@ async function changeEmailResult(zt) {
     message: wz + '成功',
     status: 'success'
   })
-  getUserInfo()
+  get()
 }
 async function changeWebhookResult(zt) {
   let wz = '开启'
@@ -105,7 +111,7 @@ async function changeWebhookResult(zt) {
     message: wz + '成功',
     status: 'success'
   })
-  getUserInfo()
+  get()
 }
 </script>
 

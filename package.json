@@ -8,7 +8,6 @@
   "dependencies": {
     "@cloudbase/js-sdk": "3.3.13",
     "@opentiny/vue": "latest",
-    "js-cookie": "latest",
     "qrcode": "latest",
     "sortablejs": "latest",
     "validator": "latest",

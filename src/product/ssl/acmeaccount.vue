@@ -1,12 +1,19 @@
 <script setup>
 document.title = '轩铭2512 - SSL 证书 - ACME 账户管理'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import callfunction from '../../callfunction'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const production = ref('')
 const staging = ref('')
-async function getAcmeAccountInfo() {
+async function get() {
   const res = await callfunction({
     functionName: 'getAcmeAccountInfo',
     data: {
@@ -16,7 +23,6 @@ async function getAcmeAccountInfo() {
   production.value = res.production
   staging.value = res.staging
 }
-getAcmeAccountInfo()
 async function copy(id) {
   await navigator.clipboard.writeText(id)
   TinyModal.message({
@@ -42,7 +48,7 @@ function deactivateAccount(type) {
           message: '停用成功',
           status: 'success'
         })
-        getAcmeAccountInfo()
+        get()
       }
     }
   })
@@ -59,7 +65,7 @@ async function newAccount(type) {
     message: '创建成功',
     status: 'success'
   })
-  getAcmeAccountInfo()
+  get()
 }
 </script>
 

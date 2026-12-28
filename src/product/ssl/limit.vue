@@ -1,9 +1,16 @@
 <script setup>
 document.title = '轩铭2512 - SSL 证书 - 额度信息'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const production = ref(0)
 const staging = ref(0)
 const data = ref([])
@@ -79,7 +86,6 @@ function get() {
   getUserInfo()
   getLimitChange()
 }
-get()
 function currentpageChange(t) {
   currentpage.value = t
   getLimitChange()

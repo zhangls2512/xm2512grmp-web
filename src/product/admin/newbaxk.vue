@@ -1,10 +1,17 @@
 <script setup>
 document.title = '轩铭2512 - 管理后台 - 新增备案许可'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
 import router from '../../router'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    getProducts()
+  }
+}
+load()
 const products = ref([])
 const maintype = ref('')
 const desc = ref('')
@@ -144,7 +151,6 @@ async function getProducts() {
     label: item.productName
   }))
 }
-getProducts()
 async function newBaxk() {
   if (!maintype.value) {
     TinyModal.message({

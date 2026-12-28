@@ -1,10 +1,16 @@
 <script setup>
 document.title = '轩铭2512 - 统一账号 - 账号管理 - 开发管理'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
-import { time } from '../../util'
-const accesstoken = cookie.get('accessToken')
+import { getCookie, time } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const accesskeys = ref([])
 const newaccesskeydialog = ref(false)
 const updateaccesskeydialog = ref(false)
@@ -672,7 +678,7 @@ function formatEnddate(t) {
   }
   return time(enddate)
 }
-async function getAccessKeys() {
+async function get() {
   accesskeys.value = []
   const res = await request({
     apiPath: '/account/getAccountInfo',
@@ -682,7 +688,6 @@ async function getAccessKeys() {
   })
   accesskeys.value = res.data.accessKey
 }
-getAccessKeys()
 function newAccessKeyOpen() {
   newaccesskeydialog.value = true
 }
@@ -750,7 +755,7 @@ async function newAccessKey() {
     status: 'success',
     events: {
       confirm() {
-        getAccessKeys()
+        get()
       }
     }
   })
@@ -767,7 +772,7 @@ async function updateAccessKeyStatus(index, wz) {
     message: wz + '成功',
     status: 'success'
   })
-  getAccessKeys()
+  get()
 }
 async function updateAccessKeyOpen(row, index) {
   updateaccesskeydialog.value = true
@@ -830,7 +835,7 @@ async function updateAccessKey() {
     message: '保存成功',
     status: 'success'
   })
-  getAccessKeys()
+  get()
 }
 async function deleteAccessKey(index) {
   await request({
@@ -844,7 +849,7 @@ async function deleteAccessKey(index) {
     message: '删除成功',
     status: 'success'
   })
-  getAccessKeys()
+  get()
 }
 </script>
 

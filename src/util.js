@@ -21,3 +21,22 @@ export function saveFile(content, filename) {
   document.body.removeChild(a)
   URL.revokeObjectURL(url)
 }
+export async function getCookie(key) {
+  const res = await cookieStore.get(key)
+  if (res) {
+    return res.value
+  } else {
+    return ''
+  }
+}
+export async function setCookie(key, value, expires) {
+  await cookieStore.set({
+    name: key,
+    value: value,
+    expires: expires,
+    sameSite: 'strict'
+  })
+}
+export async function deleteCookie(key) {
+  await cookieStore.delete(key)
+}

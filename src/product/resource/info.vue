@@ -2,11 +2,16 @@
 document.title = '轩铭2512 - 资源 - 详情'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import cookie from 'js-cookie'
 import request from '../../request'
+import { getCookie } from '../../util'
 const route = useRoute()
 const id = route.query.id
-const accesstoken = cookie.get('accessToken')
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  get()
+}
+load()
 const data = ref({})
 const added = ref('')
 const canupdate = ref('')
@@ -42,7 +47,6 @@ async function get() {
     mytag.value = tagres.data.setting.tag
   }
 }
-get()
 async function copy(value) {
   await navigator.clipboard.writeText(value)
   TinyModal.message({

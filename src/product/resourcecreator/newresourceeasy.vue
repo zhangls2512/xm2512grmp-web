@@ -1,11 +1,15 @@
 <script setup>
 document.title = '轩铭2512 - 资源投稿 - 新增资源（便捷）'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import callfunction from '../../callfunction'
 import request from '../../request'
 import router from '../../router'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+}
+load()
 const name = ref('')
 const desc = ref('')
 const aidesc = ref('')

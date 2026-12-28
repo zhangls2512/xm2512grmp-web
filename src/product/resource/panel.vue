@@ -1,8 +1,8 @@
 <script setup>
 document.title = '轩铭2512 - 资源 - 个人中心'
 import icon from '@opentiny/vue-icon'
-import cookie from 'js-cookie'
 import router from '../../router'
+import { deleteCookie, getCookie } from '../../util'
 const tabs = [
   {
     id: 'addlist',
@@ -25,9 +25,13 @@ const tabs = [
     customIcon: icon.IconGoBack()
   }
 ]
-if (!cookie.get('accessToken')) {
-  router.push('/product/account/login?product=resource')
+async function load() {
+  const accesstoken = await getCookie('accessToken')
+  if (!accesstoken) {
+    router.push('/product/account/login?product=resource')
+  }
 }
+load()
 function tabClick(data) {
   if (data.id == 'logout') {
     TinyModal.confirm({
@@ -35,8 +39,8 @@ function tabClick(data) {
       title: '提示',
       message: '确定退出登录？',
       events: {
-        confirm() {
-          cookie.remove('accessToken')
+        async confirm() {
+          await deleteCookie('accessToken')
           router.push('/product/account/login?product=resource')
           TinyModal.message({
             message: '已退出登录',

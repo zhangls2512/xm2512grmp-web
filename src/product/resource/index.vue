@@ -1,8 +1,13 @@
 <script setup>
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  get()
+}
+load()
 const data = ref([])
 const keyword = ref('')
 const type = ref('grid')
@@ -21,7 +26,6 @@ async function get() {
   })
   data.value = res.data
 }
-get()
 function search() {
   open('/product/resource/search?keyword=' + keyword.value, '_blank')
 }

@@ -2,12 +2,16 @@
 document.title = '轩铭2512 - 管理后台 - 推送'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import cookie from 'js-cookie'
 import request from '../../request'
 import router from '../../router'
+import { getCookie } from '../../util'
 const route = useRoute()
 const id = route.query.id
-const accesstoken = cookie.get('accessToken')
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+}
+load()
 const title = ref('')
 const body = ref('')
 const url = ref('')

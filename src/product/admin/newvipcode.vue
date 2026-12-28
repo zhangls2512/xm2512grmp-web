@@ -1,10 +1,14 @@
 <script setup>
 document.title = '轩铭2512 - 管理后台 - 新增产品会员兑换码'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
 import router from '../../router'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+}
+load()
 const product = ref('password')
 const products = ref([
   {

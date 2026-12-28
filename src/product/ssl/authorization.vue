@@ -2,12 +2,18 @@
 document.title = '轩铭2512 - SSL 证书 - 授权'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import cookie from 'js-cookie'
 import callfunction from '../../callfunction'
-import { time } from '../../util'
+import { getCookie, time } from '../../util'
 const route = useRoute()
 const id = route.query.id
-const accesstoken = cookie.get('accessToken')
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const data = ref([])
 async function get() {
   data.value = []
@@ -23,7 +29,6 @@ async function get() {
     expires: time(item.expires)
   }))
 }
-get()
 async function deactivateAuthorization(url) {
   await callfunction({
     functionName: 'deactivateSslAuthorization',

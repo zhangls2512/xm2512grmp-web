@@ -1,11 +1,17 @@
 <script setup>
 document.title = '轩铭2512 - 统一账号 - 产品管理'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import callfunction from '../../callfunction'
 import request from '../../request'
-import { time } from '../../util'
-const accesstoken = cookie.get('accessToken')
+import { getCookie, time } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const products = [
   {
     name: 'account',
@@ -49,7 +55,7 @@ const productszt = ref(validproducts.reduce((out, item) => {
   out[item + 'fjzt'] = false
   return out
 }, {}))
-async function getAccountInfo() {
+async function get() {
   const res = await request({
     apiPath: '/account/getAccountInfo',
     body: {
@@ -68,7 +74,6 @@ async function getAccountInfo() {
     }
   })
 }
-getAccountInfo()
 function use(product) {
   open('/product/' + product, '_blank')
 }
@@ -84,7 +89,7 @@ async function openb(product) {
     message: '开通成功',
     status: 'success'
   })
-  getAccountInfo()
+  get()
 }
 async function close(product) {
   await request({
@@ -98,7 +103,7 @@ async function close(product) {
     message: '取消开通成功',
     status: 'success'
   })
-  getAccountInfo()
+  get()
 }
 function openAppDetail(bundleName) {
   open('https://appgallery.huawei.com/app/detail?id=' + bundleName, '_blank')

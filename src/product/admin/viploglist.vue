@@ -1,9 +1,16 @@
 <script setup>
 document.title = '轩铭2512 - 管理后台 - 产品会员开通记录'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const data = ref([])
 const currentpage = ref(1)
 const pagesize = ref(10)
@@ -93,7 +100,6 @@ async function get() {
     type: typemap[item.type]
   }))
 }
-get()
 function currentpageChange(t) {
   currentpage.value = t
   get()

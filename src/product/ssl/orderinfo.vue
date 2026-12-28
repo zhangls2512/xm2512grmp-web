@@ -2,13 +2,19 @@
 document.title = '轩铭2512 - SSL 证书 - 订单详情'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import cookie from 'js-cookie'
 import callfunction from '../../callfunction'
 import request from '../../request'
-import { saveFile, time } from '../../util'
+import { getCookie, saveFile, time } from '../../util'
 const route = useRoute()
 const id = route.query.id
-const accesstoken = cookie.get('accessToken')
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const data = ref({})
 const updatedescdialog = ref(false)
 const desc = ref('')
@@ -35,7 +41,6 @@ async function get() {
   desc.value = resdata.desc
   autoneworder.value = resdata.autoNewOrder
 }
-get()
 async function refresh() {
   const status = data.value.status
   if (status == 'pending' || status == 'ready' || status == 'processing' || status == 'valid') {

@@ -2,9 +2,16 @@
 document.title = '轩铭2512 - 资源 - 搜索'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import cookie from 'js-cookie'
 import request from '../../request'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    getTag()
+  }
+}
+load()
 const route = useRoute()
 const data = ref([])
 const currentpage = ref(1)
@@ -54,7 +61,6 @@ async function getTag() {
     mytag.value = res.data.setting.tag
   }
 }
-getTag()
 function currentpageChange(t) {
   currentpage.value = t
   get()

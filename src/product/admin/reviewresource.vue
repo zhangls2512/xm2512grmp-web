@@ -1,12 +1,19 @@
 <script setup>
 document.title = '轩铭2512 - 管理后台 - 资源审核'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import sortable from 'sortablejs'
 import request from '../../request'
 import router from '../../router'
-import { time } from '../../util'
-const accesstoken = cookie.get('accessToken')
+import { getCookie, time } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    await getTotal()
+    get()
+  }
+}
+load()
 let date = ''
 const total = ref(0)
 const count = ref(0)
@@ -152,8 +159,6 @@ async function getTotal() {
   })
   total.value = totalres.count
 }
-get()
-getTotal()
 function addLocationTag() {
   if (!locationtagvalue.value) {
     TinyModal.message({

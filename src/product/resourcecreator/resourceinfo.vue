@@ -2,12 +2,18 @@
 document.title = '轩铭2512 - 资源投稿 - 资源详情'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import cookie from 'js-cookie'
 import request from '../../request'
-import { time } from '../../util'
+import { getCookie, time } from '../../util'
 const route = useRoute()
 const id = route.query.id
-const accesstoken = cookie.get('accessToken')
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const data = ref({})
 async function get() {
   const res = await request({
@@ -22,7 +28,6 @@ async function get() {
   dataout.submitReviewDate = time(dataout.submitReviewDate)
   data.value = dataout
 }
-get()
 async function copy() {
   await navigator.clipboard.writeText(data.value._id)
   TinyModal.message({

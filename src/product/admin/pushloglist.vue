@@ -2,11 +2,18 @@
 document.title = '轩铭2512 - 管理后台 - 推送日志'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import cookie from 'js-cookie'
 import request from '../../request'
+import { getCookie } from '../../util'
 const route = useRoute()
 const id = route.query.id
-const accesstoken = cookie.get('accessToken')
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const data = ref([])
 const currentpage = ref(1)
 const pagesize = ref(10)
@@ -32,7 +39,6 @@ async function get() {
   })
   data.value = res.data
 }
-get()
 function currentpageChange(t) {
   currentpage.value = t
   get()

@@ -1,12 +1,19 @@
 <script setup>
 document.title = '轩铭2512 - SSL 证书 - 新增订单'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import validator from 'validator'
 import callfunction from '../../callfunction'
 import request from '../../request'
 import router from '../../router'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    getTemplate()
+  }
+}
+load()
 const type = ref('classic')
 const template = ref([])
 const templatedisplay = ref(true)
@@ -33,7 +40,6 @@ async function getTemplate() {
   })
   template.value = res.data
 }
-getTemplate()
 function add() {
   if (domains.value.length >= 100) {
     TinyModal.message({

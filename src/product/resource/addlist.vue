@@ -1,9 +1,17 @@
 <script setup>
 document.title = '轩铭2512 - 资源 - 我的资源'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    await getTag()
+    get()
+  }
+}
+load()
 const data = ref([])
 const currentpage = ref(1)
 const pagesize = ref(10)
@@ -71,8 +79,6 @@ async function getTag() {
     mytag.value = res.data.setting.tag
   }
 }
-get()
-getTag()
 function currentpageChange(t) {
   currentpage.value = t
   get()

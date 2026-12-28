@@ -2,13 +2,20 @@
 document.title = '轩铭2512 - 管理后台 - 修改资源信息'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import cookie from 'js-cookie'
 import sortable from 'sortablejs'
 import request from '../../request'
 import router from '../../router'
+import { getCookie } from '../../util'
 const route = useRoute()
 const id = route.query.id
-const accesstoken = cookie.get('accessToken')
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const name = ref('')
 const desc = ref('')
 const version = ref('')
@@ -103,7 +110,6 @@ async function get() {
   tag.value = data.tag
   info.value = data.info
 }
-get()
 function addLocationTag() {
   if (!locationtagvalue.value) {
     TinyModal.message({

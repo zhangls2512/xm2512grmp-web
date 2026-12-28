@@ -1,10 +1,17 @@
 <script setup>
 document.title = '轩铭2512 - SSL 证书 - 模板管理'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
 import router from '../../router'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const data = ref([])
 async function get() {
   data.value = []
@@ -16,7 +23,6 @@ async function get() {
   })
   data.value = res.data
 }
-get()
 function newTemplate() {
   router.push('/product/ssl/newtemplate')
 }

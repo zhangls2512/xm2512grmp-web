@@ -1,10 +1,14 @@
 <script setup>
 document.title = '轩铭2512 - SSL 证书 - 新增模板'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
 import router from '../../router'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+}
+load()
 const domains = ref([])
 const domain = ref('')
 const desc = ref('')

@@ -2,13 +2,12 @@
 document.title = '轩铭2512 - 统一账号 - 登录'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import cookie from 'js-cookie'
 import qrcode from 'qrcode'
 import validator from 'validator'
 import callfunction from '../../callfunction'
 import request from '../../request'
 import router from '../../router'
-import { base64url } from '../../util'
+import { base64url, getCookie, setCookie } from '../../util'
 const route = useRoute()
 const product = route.query.product
 const type = ref('password')
@@ -41,11 +40,15 @@ async function getTicket() {
     ticketexpired.value = true
   }, 60000)
 }
-if (cookie.get('accessToken')) {
-  routePush()
-} else {
-  getTicket()
+async function load() {
+  const accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    routePush()
+  } else {
+    getTicket()
+  }
 }
+load()
 async function login() {
   if (!validator.isEmail(email.value)) {
     TinyModal.message({
@@ -84,11 +87,7 @@ async function login() {
       userAgent: navigator.userAgent
     }
   })
-  cookie.set('accessToken', res.accessToken, {
-    expires: new Date(res.endDate),
-    secure: true,
-    sameSite: 'strict'
-  })
+  await setCookie('accessToken', res.accessToken, res.endDate)
   routePush()
   TinyModal.message({
     message: '登录成功',
@@ -114,11 +113,7 @@ async function loginByPasskey() {
       userAgent: navigator.userAgent
     }
   })
-  cookie.set('accessToken', resb.accessToken, {
-    expires: new Date(resb.endDate),
-    secure: true,
-    sameSite: 'strict'
-  })
+  await setCookie('accessToken', resb.accessToken, resb.endDate)
   routePush()
   TinyModal.message({
     message: '登录成功',
@@ -134,11 +129,7 @@ async function loginByTicket() {
       userAgent: navigator.userAgent
     }
   })
-  cookie.set('accessToken', res.accessToken, {
-    expires: new Date(res.endDate),
-    secure: true,
-    sameSite: 'strict'
-  })
+  await setCookie('accessToken', res.accessToken, res.endDate)
   routePush()
   TinyModal.message({
     message: '登录成功',

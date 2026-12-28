@@ -1,16 +1,23 @@
 <script setup>
 document.title = '轩铭2512 - 资源 - 功能设置'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const personalizedrecommendation = ref(false)
 const tags = ref([])
 const dialog = ref(false)
 const tag = ref([])
 const inputtags = ref([])
 const inputtag = ref('')
-async function getUserInfo() {
+async function get() {
   const res = await request({
     apiPath: '/product/getUserInfo',
     body: {
@@ -22,7 +29,6 @@ async function getUserInfo() {
   tags.value = res.data.setting.tag
   inputtags.value = [...res.data.setting.tag]
 }
-getUserInfo()
 async function change(name, value) {
   await request({
     apiPath: '/resource/updateUserSetting',
@@ -36,7 +42,7 @@ async function change(name, value) {
     message: '设置成功',
     status: 'success'
   })
-  getUserInfo()
+  get()
 }
 async function set() {
   await request({
@@ -52,7 +58,7 @@ async function set() {
     status: 'success'
   })
   closeDialog()
-  getUserInfo()
+  get()
 }
 function openDialog() {
   dialog.value = true

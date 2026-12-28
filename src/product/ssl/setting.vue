@@ -1,9 +1,16 @@
 <script setup>
 document.title = '轩铭2512 - SSL 证书 - 功能设置'
 import { ref } from 'vue'
-import cookie from 'js-cookie'
 import request from '../../request'
-const accesstoken = cookie.get('accessToken')
+import { getCookie } from '../../util'
+let accesstoken = ''
+async function load() {
+  accesstoken = await getCookie('accessToken')
+  if (accesstoken) {
+    get()
+  }
+}
+load()
 const settings = ref({})
 const dns = ref([
   {
@@ -27,7 +34,7 @@ const keyid = ref('')
 const keysecret = ref('')
 const domains = ref([])
 const domain = ref('')
-async function getUserInfo() {
+async function get() {
   const res = await request({
     apiPath: '/product/getUserInfo',
     body: {
@@ -50,7 +57,6 @@ async function getUserInfo() {
     }
   })
 }
-getUserInfo()
 async function change(name, value) {
   await request({
     apiPath: '/ssl/updateUserSetting',
@@ -64,7 +70,7 @@ async function change(name, value) {
     message: '设置成功',
     status: 'success'
   })
-  getUserInfo()
+  get()
 }
 async function deleteUselessStatusOrder() {
   await request({
@@ -141,7 +147,7 @@ async function updateDns() {
     status: 'success'
   })
   closeDialog()
-  getUserInfo()
+  get()
 }
 </script>
 
