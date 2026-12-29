@@ -120,7 +120,9 @@ exports.main = async (event) => {
           errFix: '无修复建议'
         }
       }
-      status = 'pending'
+      if (!data.name) {
+        status = 'pending'
+      }
     } else {
       if (data.allowUpdateUser.length > 0 && !data.allowUpdateUser.includes(uid)) {
         return {
@@ -140,7 +142,7 @@ exports.main = async (event) => {
     if (data.disallowUpdate) {
       return {
         errCode: 8003,
-        errMsg: '禁止修改审核版本',
+        errMsg: '禁止修改',
         errFix: '联系客服'
       }
     }

@@ -79,7 +79,7 @@ exports.main = async (event) => {
     if (data.disallowUpdate) {
       return {
         errCode: 8002,
-        errMsg: '禁止修改审核版本',
+        errMsg: '禁止提交审核',
         errFix: '联系客服'
       }
     }
