@@ -78,7 +78,6 @@ exports.main = async (event) => {
     await db.collection('resource').where({
       _id: requestdata.id
     }).update({
-      disallowUpdate: false,
       reviewStatus: 'processing',
       submitReviewDate: Date.now()
     })
