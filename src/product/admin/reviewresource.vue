@@ -127,6 +127,7 @@ async function get() {
     date = dataout.submitReviewDate
     submitreviewdate.value = time(dataout.submitReviewDate)
     reviewinvalidreason.value = dataout.reviewInvalidReason
+    disallowupdate.value = dataout.disallowUpdate
     name.value = dataout.reviewInfo.name
     desc.value = dataout.reviewInfo.desc
     version.value = dataout.reviewInfo.version
@@ -324,7 +325,7 @@ async function updateReviewResult() {
       <tiny-button v-if="type == 'random'" type="info" @click="get">换一个</tiny-button>
     </div>
     <tiny-divider></tiny-divider>
-    <div v-if="id != ''" class="cz">
+    <div v-if="id" class="cz">
       <div class="sp">
         <div class="bold-text">显示模式</div>
         <tiny-radio-group v-model="mode">
@@ -347,7 +348,7 @@ async function updateReviewResult() {
         <div v-for="item, index in location" class="sp">
           <div>{{ index + 1 }}.</div>
           <div>
-            <span v-if="item.name != ''">{{ item.name }}：</span>
+            <span v-if="item.name">{{ item.name }}：</span>
             <span v-if="item.type == 'text'">{{ item.value }}</span>
             <a v-if="item.type == 'url'" :href="item.value" target="_blank">{{ item.value }}</a>
           </div>
@@ -362,7 +363,7 @@ async function updateReviewResult() {
         <div class="bold-text">更多信息</div>
         <tiny-alert v-for="item in info" :closable="false" :type="item.color">
           <template #description>
-            <span v-if="item.name != ''">{{ item.name }}：</span>
+            <span v-if="item.name">{{ item.name }}：</span>
             <span v-if="item.type == 'text'">{{ item.value }}</span>
             <a v-if="item.type == 'url'" :href="item.value" target="_blank">{{ item.value }}</a>
           </template>
@@ -415,7 +416,7 @@ async function updateReviewResult() {
                   <template #default="{ row }">
                     <div class="sp">
                       <div>
-                        <span v-if="row.name != ''">{{ row.name }}：</span>
+                        <span v-if="row.name">{{ row.name }}：</span>
                         <span v-if="row.type == 'text'">{{ row.value }}</span>
                         <a v-if="row.type == 'url'" :href="row.value" target="_blank">{{ row.value }}</a>
                       </div>
@@ -475,7 +476,7 @@ async function updateReviewResult() {
                   <template #default="{ row }">
                     <tiny-alert :closable="false" :type="row.color">
                       <template #description>
-                        <span v-if="row.name != ''">{{ row.name }}：</span>
+                        <span v-if="row.name">{{ row.name }}：</span>
                         <span v-if="row.type == 'text'">{{ row.value }}</span>
                         <a v-if="row.type == 'url'" :href="row.value" target="_blank">{{ row.value }}</a>
                       </template>

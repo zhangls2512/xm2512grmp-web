@@ -246,7 +246,7 @@ async function deleteAddResource(resourceid) {
             description="资源已失效"></tiny-alert>
           <div v-if="item.name != null" class="cz" style="cursor:pointer;flex-grow:1" @click="info(item.resourceId)">
             <div class="bold-text">{{ item.name }}</div>
-            <div v-if="item.version != ''">当前版本：{{ item.version }}</div>
+            <div v-if="item.version">当前版本：{{ item.version }}</div>
             <div class="sp">
               <tiny-tag v-for="item in item.tag" type="info">{{ item }}</tiny-tag>
             </div>

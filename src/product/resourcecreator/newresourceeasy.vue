@@ -111,8 +111,8 @@ async function newResource() {
           <tiny-input v-model="desc" type="textarea" autosize show-word-limit maxlength="500"
             placeholder="请输入简介（可选）"></tiny-input>
           <tiny-button type="info" @click="aiGenerate">AI 生成</tiny-button>
-          <tiny-alert v-if="aidesc != ''" :closable="false" description="AI 生成结果仅供参考"></tiny-alert>
-          <div v-if="aidesc != ''" class="sp">
+          <tiny-alert v-if="aidesc" :closable="false" description="AI 生成结果仅供参考"></tiny-alert>
+          <div v-if="aidesc" class="sp">
             <div>{{ aidesc }}</div>
             <tiny-button type="info" @click="inputDesc">填入</tiny-button>
           </div>

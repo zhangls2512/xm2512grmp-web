@@ -364,8 +364,8 @@ async function newResource() {
           <tiny-input v-model="desc" type="textarea" autosize show-word-limit maxlength="500"
             placeholder="请输入简介（可选）"></tiny-input>
           <tiny-button type="info" @click="aiGenerate('desc')">AI 生成</tiny-button>
-          <tiny-alert v-if="aidesc != ''" :closable="false" description="AI 生成结果仅供参考"></tiny-alert>
-          <div v-if="aidesc != ''" class="sp">
+          <tiny-alert v-if="aidesc" :closable="false" description="AI 生成结果仅供参考"></tiny-alert>
+          <div v-if="aidesc" class="sp">
             <div>{{ aidesc }}</div>
             <tiny-button type="info" @click="inputDesc">填入</tiny-button>
           </div>
@@ -419,7 +419,7 @@ async function newResource() {
               <template #default="{ row }">
                 <div class="sp">
                   <div>
-                    <span v-if="row.name != ''">{{ row.name }}：</span>
+                    <span v-if="row.name">{{ row.name }}：</span>
                     <span v-if="row.type == 'text'">{{ row.value }}</span>
                     <a v-if="row.type == 'url'" :href="row.value" target="_blank">{{ row.value }}</a>
                   </div>
@@ -502,7 +502,7 @@ async function newResource() {
               <template #default="{ row }">
                 <tiny-alert :closable="false" :type="row.color">
                   <template #description>
-                    <span v-if="row.name != ''">{{ row.name }}：</span>
+                    <span v-if="row.name">{{ row.name }}：</span>
                     <span v-if="row.type == 'text'">{{ row.value }}</span>
                     <a v-if="row.type == 'url'" :href="row.value" target="_blank">{{ row.value }}</a>
                   </template>

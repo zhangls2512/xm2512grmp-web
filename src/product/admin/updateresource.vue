@@ -278,7 +278,7 @@ async function update() {
               <template #default="{ row }">
                 <div class="sp">
                   <div>
-                    <span v-if="row.name != ''">{{ row.name }}：</span>
+                    <span v-if="row.name">{{ row.name }}：</span>
                     <span v-if="row.type == 'text'">{{ row.value }}</span>
                     <a v-if="row.type == 'url'" :href="row.value" target="_blank">{{ row.value }}</a>
                   </div>
@@ -338,7 +338,7 @@ async function update() {
               <template #default="{ row }">
                 <tiny-alert :closable="false" :type="row.color">
                   <template #description>
-                    <span v-if="row.name != ''">{{ row.name }}：</span>
+                    <span v-if="row.name">{{ row.name }}：</span>
                     <span v-if="row.type == 'text'">{{ row.value }}</span>
                     <a v-if="row.type == 'url'" :href="row.value" target="_blank">{{ row.value }}</a>
                   </template>

@@ -145,7 +145,7 @@ async function reReview() {
       <div class="sp">
         <div class="bold-text">可修改用户</div>
         <div v-if="data.allowUpdateUser.length == 0 && !data.uid">全部</div>
-        <div v-if="data.uid != ''">{{ data.uid }}</div>
+        <div v-if="data.uid">{{ data.uid }}</div>
         <tiny-button v-if="!data.uid" type="info" @click="updateAuuOpen">修改</tiny-button>
       </div>
       <div v-for="item, index in data.allowUpdateUser" v-if="data.allowUpdateUser.length > 0 && !data.uid" class="sp">
@@ -155,7 +155,7 @@ async function reReview() {
       <div class="sp">
         <div class="bold-text">免审更新版本号</div>
         <div v-if="!data.updateVersionWithoutReview">未设置</div>
-        <div v-if="data.updateVersionWithoutReview != ''">{{ data.updateVersionWithoutReview }}</div>
+        <div v-if="data.updateVersionWithoutReview">{{ data.updateVersionWithoutReview }}</div>
         <tiny-button type="info" @click="updateUvwrOpen">修改</tiny-button>
       </div>
       <tiny-divider></tiny-divider>
@@ -179,7 +179,7 @@ async function reReview() {
       <div v-for="item, index in data.location" class="sp">
         <div>{{ index + 1 }}.</div>
         <div>
-          <span v-if="item.name != ''">{{ item.name }}：</span>
+          <span v-if="item.name">{{ item.name }}：</span>
           <span v-if="item.type == 'text'">{{ item.value }}</span>
           <a v-if="item.type == 'url'" :href="item.value" target="_blank">{{ item.value }}</a>
         </div>
@@ -192,7 +192,7 @@ async function reReview() {
       <div class="bold-text">更多信息</div>
       <tiny-alert v-for="item in data.info" :closable="false" :type="item.color">
         <template #description>
-          <span v-if="item.name != ''">{{ item.name }}：</span>
+          <span v-if="item.name">{{ item.name }}：</span>
           <span v-if="item.type == 'text'">{{ item.value }}</span>
           <a v-if="item.type == 'url'" :href="item.value" target="_blank">{{ item.value }}</a>
         </template>
@@ -207,8 +207,8 @@ async function reReview() {
         <tiny-tag v-if="data.reviewStatus == 'processing'" type="warning">审核中</tiny-tag>
         <tiny-tag v-if="data.reviewStatus == 'invalid'" type="danger">审核不通过</tiny-tag>
       </div>
-      <div v-if="data.reviewInvalidReason != ''" class="bold-text">不通过原因</div>
-      <div v-if="data.reviewInvalidReason != ''">{{ data.reviewInvalidReason }}</div>
+      <div v-if="data.reviewInvalidReason" class="bold-text">不通过原因</div>
+      <div v-if="data.reviewInvalidReason">{{ data.reviewInvalidReason }}</div>
       <tiny-button v-if="data.reviewStatus == 'invalid'" type="info" @click="reReview">重新审核</tiny-button>
       <div v-if="data.reviewStatus != 'pending'" class="sp">
         <div class="bold-text">提交审核时间</div>
@@ -228,7 +228,7 @@ async function reReview() {
       <div v-for="item, index in data.reviewInfo.location" class="sp">
         <div>{{ index + 1 }}.</div>
         <div>
-          <span v-if="item.name != ''">{{ item.name }}：</span>
+          <span v-if="item.name">{{ item.name }}：</span>
           <span v-if="item.type == 'text'">{{ item.value }}</span>
           <a v-if="item.type == 'url'" :href="item.value" target="_blank">{{ item.value }}</a>
         </div>
@@ -241,7 +241,7 @@ async function reReview() {
       <div class="bold-text">更多信息</div>
       <tiny-alert v-for="item in data.reviewInfo.info" :closable="false" :type="item.color">
         <template #description>
-          <span v-if="item.name != ''">{{ item.name }}：</span>
+          <span v-if="item.name">{{ item.name }}：</span>
           <span v-if="item.type == 'text'">{{ item.value }}</span>
           <a v-if="item.type == 'url'" :href="item.value" target="_blank">{{ item.value }}</a>
         </template>

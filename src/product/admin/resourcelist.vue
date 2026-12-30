@@ -177,7 +177,7 @@ async function deleteResource(id) {
         <template #default="{ row }">
           <div class="czsp">
             <tiny-button type="info" @click="info(row._id)">详情</tiny-button>
-            <tiny-button v-if="row.releaseStatus == 'unrelease' && row.name != ''" type="success"
+            <tiny-button v-if="row.releaseStatus == 'unrelease' && row.name" type="success"
               @click="release(row._id)">上架</tiny-button>
             <tiny-button v-if="row.releaseStatus == 'release'" type="danger"
               @click="unrelease(row._id)">下架</tiny-button>

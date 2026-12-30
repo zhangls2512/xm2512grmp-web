@@ -125,9 +125,9 @@ function update() {
         <div class="bold-text">名称</div>
         <div>{{ data.name }}</div>
       </div>
-      <div v-if="data.desc != ''" class="bold-text">简介</div>
-      <div v-if="data.desc != ''">{{ data.desc }}</div>
-      <div v-if="data.version != ''" class="sp">
+      <div v-if="data.desc" class="bold-text">简介</div>
+      <div v-if="data.desc">{{ data.desc }}</div>
+      <div v-if="data.version" class="sp">
         <div class="bold-text">版本号</div>
         <div>{{ data.version }}</div>
       </div>
@@ -135,7 +135,7 @@ function update() {
       <div v-for="item, index in data.location" class="sp">
         <div>{{ index + 1 }}.</div>
         <div>
-          <span v-if="item.name != ''">{{ item.name }}：</span>
+          <span v-if="item.name">{{ item.name }}：</span>
           <tiny-tooltip v-if="item.type == 'text'" content="点击复制" placement="top">
             <span class="copy" @click="copy(item.value)">{{ item.value }}</span>
           </tiny-tooltip>
@@ -150,7 +150,7 @@ function update() {
       <div v-if="data.info.length > 0" class="bold-text">更多信息</div>
       <tiny-alert v-for="item in data.info" v-if="data.info.length > 0" :closable="false" :type="item.color">
         <template #description>
-          <span v-if="item.name != ''">{{ item.name }}：</span>
+          <span v-if="item.name">{{ item.name }}：</span>
           <tiny-tooltip v-if="item.type == 'text'" content="点击复制" placement="top">
             <span class="copy" @click="copy(item.value)">{{ item.value }}</span>
           </tiny-tooltip>

@@ -44,7 +44,7 @@ async function copy() {
       <tiny-breadcrumb-item :to="{ path: '/product/resourcecreator/resourceinfo' }" label="资源详情"></tiny-breadcrumb-item>
     </tiny-breadcrumb>
     <div class="cz">
-      <tiny-alert v-if="data.reviewInvalidReason != ''" type="error" size="large" :closable="false" title="不通过原因"
+      <tiny-alert v-if="data.reviewInvalidReason" type="error" size="large" :closable="false" title="不通过原因"
         :description="data.reviewInvalidReason"></tiny-alert>
       <div class="sp">
         <div class="bold-text">状态</div>
@@ -69,7 +69,7 @@ async function copy() {
       <div v-for="item, index in data.reviewInfo.location" class="sp">
         <div>{{ index + 1 }}.</div>
         <div>
-          <span v-if="item.name != ''">{{ item.name }}：</span>
+          <span v-if="item.name">{{ item.name }}：</span>
           <span v-if="item.type == 'text'">{{ item.value }}</span>
           <a v-if="item.type == 'url'" :href="item.value" target="_blank">{{ item.value }}</a>
         </div>
@@ -82,7 +82,7 @@ async function copy() {
       <div class="bold-text">更多信息</div>
       <tiny-alert v-for="item in data.reviewInfo.info" :closable="false" :type="item.color">
         <template #description>
-          <span v-if="item.name != ''">{{ item.name }}：</span>
+          <span v-if="item.name">{{ item.name }}：</span>
           <span v-if="item.type == 'text'">{{ item.value }}</span>
           <a v-if="item.type == 'url'" :href="item.value" target="_blank">{{ item.value }}</a>
         </template>

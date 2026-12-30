@@ -179,7 +179,7 @@ async function revokeCertificate() {
       <tiny-tag v-if="data.status == 'valid'" type="success">已签发</tiny-tag>
       <tiny-tag v-if="data.status == 'expired'" type="warning">已过期</tiny-tag>
     </div>
-    <div v-if="data.privateKey != ''" class="sp">
+    <div v-if="data.privateKey" class="sp">
       <div class="bold-text">私钥</div>
       <tiny-button type="success" @click="download(data.privateKey.value, data.privateKey.name)">下载</tiny-button>
       <tiny-popconfirm title="提示" message="删除成功后无法恢复，确定删除？" type="warning" trigger="hover"
