@@ -76,6 +76,13 @@ exports.main = async (event) => {
         errFix: '无修复建议'
       }
     }
+    if (data.disallowUpdate) {
+      return {
+        errCode: 8002,
+        errMsg: '禁止撤回审核',
+        errFix: '联系客服'
+      }
+    }
     if (data.name) {
       await db.collection('resource').where({
         _id: requestdata.id
