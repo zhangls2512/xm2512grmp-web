@@ -239,7 +239,8 @@ async function deleteAddResource(resourceid) {
       <div class="large-bold-text" style="text-align:center">无数据</div>
     </div>
     <div v-for="item in data">
-      <div v-if="item.versionUpdate != false || onlyshowversionupdate == false" class="cz">
+      <div v-if="checkversionupdate == false || item.versionUpdate != false || onlyshowversionupdate == false"
+        class="cz">
         <tiny-divider></tiny-divider>
         <div class="sp">
           <tiny-alert v-if="item.name == null" style="flex-grow:1" type="error" :closable="false"
@@ -250,7 +251,7 @@ async function deleteAddResource(resourceid) {
             <div class="sp">
               <tiny-tag v-for="item in item.tag" type="info">{{ item }}</tiny-tag>
             </div>
-            <div v-if="item.versionUpdate !== ''">
+            <div v-if="checkversionupdate == true && item.versionUpdate !== ''">
               <tiny-alert v-if="item.versionUpdate == false" type="success" :closable="false"
                 description="已是最新"></tiny-alert>
               <tiny-alert v-if="item.versionUpdate == true" type="warning" :closable="false">
