@@ -94,7 +94,7 @@ exports.main = async (event) => {
           errFix: '联系客服'
         }
       }
-      if (data.reviewStatus == 'unrelease') {
+      if (data.releaseStatus == 'unrelease') {
         return {
           errCode: 8002,
           errMsg: '资源未上架',
